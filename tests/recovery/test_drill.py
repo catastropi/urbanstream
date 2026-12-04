@@ -115,7 +115,7 @@ def test_kafka_stop_records_a_collection_gap(tmp_path, monkeypatch, cfg, doc):
     FakeDocker(tmp_path, monkeypatch)
     assert go(tmp_path, cfg, doc, "kafka-stop") == 0
     rec = json.loads((tmp_path / "drills" / "drills.jsonl").read_text())
-    assert rec["gap_min"] > 0 and rec["gap"].endswith("분"), "수집을 끊는 훈련은 공백을 따로 센다 (STEP 2 보고서가 뺀다)"
+    assert rec["gap_min"] > 0 and rec["gap"].endswith("분"), "수집을 끊는 훈련은 공백을 따로 센다"
 
 
 def test_docker_restart_restores_with_resume_inside_the_drill_lock():

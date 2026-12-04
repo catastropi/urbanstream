@@ -35,7 +35,7 @@ class SilverConfig:
     bronze_root: str = "/data/bronze"
     silver_root: str = "/data/silver"
     checkpoint_root: str = "/data/checkpoints/silver"
-    rebuild_root: str = "/data/silver_rebuild"     # 재처리 버전·날짜별 포인터 (STEP 1, batch/silver_rebuild.py). 스트리밍 쿼리는 쓰지 않는다
+    rebuild_root: str = "/data/silver_rebuild"     # 재처리 버전·날짜별 포인터 (batch/silver_rebuild.py). 스트리밍 쿼리는 쓰지 않는다
     config_dir: str = str(ROOT / "config")
     trigger_sec: int = 60
     max_files_per_trigger: Optional[int] = 1000

@@ -24,7 +24,7 @@ def imports(text):
 def test_pure_modules_do_not_import_ui_libraries():
     for name in PURE:
         bad = imports(SRC[PKG / f"{name}.py"]) & UI_LIBS
-        assert not bad, f"{name}.py 가 {bad} 를 import — 순수 모듈이어야 한다(내보내기 스크립트·단위 시험이 가볍게 돌도록)"
+        assert not bad, f"{name}.py 가 {bad} 를 import — 순수 모듈이어야 한다(내보내기 스크립트·단위 테스트가 가볍게 돌도록)"
 
 
 def test_dashboard_never_touches_the_database():

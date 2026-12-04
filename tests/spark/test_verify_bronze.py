@@ -1,4 +1,4 @@
-"""verify_bronze 의 Kafka 대조 로직 시험. Kafka 없이 (partition, offset) DataFrame 으로 같은 함수를 돌린다.
+"""verify_bronze 의 Kafka 대조 로직 테스트. Kafka 없이 (partition, offset) DataFrame 으로 같은 함수를 돌린다.
 
 첫 실제 실행(2026-11-03)에서 실패한 상황을 그대로 재현한다: 토픽은 파티션 3개인데 키가 한 파티션에만 몰려 Bronze 에는 그 파티션만 있다.
 """

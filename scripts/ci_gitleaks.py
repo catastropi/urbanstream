@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""CI: gitleaks 를 '버전·체크섬 고정'으로 내려받아 실행한다 (Step 11, ADR-0013 D11-3).
+"""CI: gitleaks 를 '버전·체크섬 고정'으로 내려받아 실행한다 (ADR-0013 D11-3).
 
   python scripts/ci_gitleaks.py scan --mode diff --range <base>..<head>   변경분만(PR·푸시)
   python scripts/ci_gitleaks.py scan --mode full                          전체 이력(주 1회·수동)
 
 - 핀 파일 `.github/gitleaks.pin` 에 version=… 과 sha256=…(linux_x64 tarball) 이 있어야 한다. 없거나 'UNPINNED' 이면 **실패**한다(fail-closed:
-  스캔을 조용히 건너뛰지 않는다). 핀은 `python scripts/pin_gitleaks.py` 가 만든다(사용자 Mac 에서 한 번).
+  스캔을 조용히 건너뛰지 않는다). 핀은 `python scripts/pin_gitleaks.py` 가 만든다(Mac 에서 한 번).
 - 내려받은 파일의 sha256 이 핀과 다르면 실행하지 않는다.
 - 결과는 `--redact` 로 출력해 로그에 비밀이 찍히지 않게 한다.
 - 이 스크립트는 비밀을 읽거나 보내지 않는다. 네트워크는 GitHub 릴리스 다운로드뿐.
@@ -35,7 +35,7 @@ class PinError(Exception):
 
 def read_pin(path: Path = PIN) -> tuple[str, str]:
     if not path.exists():
-        raise PinError(f"{path.name} 이 없습니다. 사용자 Mac 에서 `python scripts/pin_gitleaks.py` 를 실행해 만든 뒤 커밋하세요.")
+        raise PinError(f"{path.name} 이 없습니다. Mac 에서 `python scripts/pin_gitleaks.py` 를 실행해 만든 뒤 커밋하세요.")
     kv = {}
     for line in path.read_text(encoding="utf-8").splitlines():
         if "=" in line and not line.lstrip().startswith("#"):

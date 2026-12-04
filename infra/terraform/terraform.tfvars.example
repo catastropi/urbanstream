@@ -1,4 +1,4 @@
-# 이 파일을 terraform.tfvars 로 복사해 채운다. terraform.tfvars 는 git 에서 제외된다(.gitignore) — 채팅·git 에 붙이지 않는다.
+# 이 파일을 terraform.tfvars 로 복사해 채운다. terraform.tfvars 는 git 에서 제외된다(.gitignore) — 메신저·git 에 붙이지 않는다.
 # 내 공인 IP 가 바뀌면 이 값만 고쳐 `terraform apply` 한다.
 allowed_ssh_cidr = "203.0.113.7/32"
 

@@ -1,6 +1,6 @@
 # batch
 
-Airflow DAG(`dags/`)가 호출하는 Gold·마트·품질·이상 탐지 로직. DAG 는 얇게, 로직은 여기에 둔다. 결정 근거 `docs/adr/0008-gold-postgres.md`, `0009-step7-airflow.md`, `0010-step8-dq-monitoring.md`.
+Airflow DAG(`dags/`)가 호출하는 Gold·마트·품질·이상 탐지 로직. DAG 는 얇게, 로직은 여기에 둔다. 결정 근거 `docs/adr/0008-gold-postgres.md`, `0009-airflow-batch.md`, `0010-dq-monitoring.md`.
 
 | 파일 | 역할 |
 |---|---|

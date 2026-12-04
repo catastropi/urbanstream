@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""작업 환경 흔적 검사 (STEP 5, ADR-0018). 감사 보고서 6-1 의 표현이 파일마다 몇 번 나오는지 세고, 기준보다 늘면 실패한다.
+"""작업 환경 흔적 검사 (ADR-0018). 공개 문서·주석·출력 문구에 작업 환경을 전제한 표현이 있으면 실패한다.
 
   python scripts/doc_traces.py check          기준(tests/fixtures/doc_traces_baseline.json)보다 늘어난 파일이 있으면 1
   python scripts/doc_traces.py report         파일별 현재 개수 (많은 순)
   python scripts/doc_traces.py update         줄어든 파일의 기준을 낮춘다. 늘리는 것은 --allow-raise 를 줄 때만
 
-지금(STEP 5)은 '더 늘지 않게' 막는 단계다. 기존 흔적은 STEP 6 에서 파일별로 고치고, 그때마다 update 로 기준을 낮춘다.
-STEP 6 이 끝나면 기준 파일이 빈 객체가 되어 '0건' 검사와 같아진다.
-검사 대상은 git 이 추적하는 텍스트 파일이다(git 이 없으면 저장소를 걷는다). 이 파일과 기준 파일은 패턴 자체를 담고 있어 제외한다.
+기준 파일은 빈 객체다. 그래서 check 는 '0건 검사'와 같다. 예외는 ALLOW 에 파일과 이유를 적는다.
+검사 대상은 git 이 추적하는 텍스트 파일이다(git 이 없으면 저장소를 걷는다). 이 파일과 기준 파일, 이 검사의 테스트는 패턴 자체를 담고 있어 제외한다.
 """
 from __future__ import annotations
 
@@ -36,7 +35,24 @@ PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("대화 회차", re.compile(r"(?<![0-9])[0-9]{1,2}차(?![가-힣])")),
     ("대화 전제", re.compile("이번 대화|새 대화|다음 대화|대화 세션")),
     ("붙여넣기 요청", re.compile("붙여넣어 주|붙여넣으면")),
+    # 문서를 다시 쓰면서 더한 것(ADR-0018 4장)
+    ("시험(→테스트)", re.compile("시험")),
+    ("상태 이모지", re.compile("[\u2705\u23f8\u2753\U0001f464\U0001f534\u23f3]")),
+    # 증거 캡처에 찍힌 옛 리소스 그룹 이름(urbanstream-step12-rg)은 기록이라 남긴다.
+    ("작업 단계 번호", re.compile(r"(?<!urbanstream-)\b(?:STEP|Step|step) ?(?:0\.5|[0-9]{1,2}[A-Ca-c]?)(?![0-9])")),
+    ("설계안", re.compile("설계안")),
+    ("작업 장부", re.compile(r"\bHANDOFF\b(?!\.md)|\bDEFERRED\b")),  # 파일 이름 HANDOFF.md 는 .gitignore·이미지 검사가 막는 대상이라 허용
+    ("역할 구분", re.compile(r"사용자가 Mac 에서|사용자 작업|사용자 Mac")),
 )
+
+# 검사하지 않는 파일과 이유
+ALLOW: dict[str, str] = {
+    **{f"sql/{name}": "적용된 마이그레이션. scripts/migrate.py 가 파일 체크섬을 기록해서, 주석 한 글자만 바꿔도 운영 DB 에서 거부된다"
+       for name in ("001_base.sql", "002_dims.sql", "003_facts.sql", "004_mart.sql", "005_roles.sql",
+                    "006_mart_7b.sql", "007_mart_7c.sql", "008_grant_baseline.sql", "009_ops_monitor.sql",
+                    "010_dq.sql", "011_anomaly.sql", "012_grant_mart_views.sql", "013_api_login.sql",
+                    "014_holidays_2026.sql", "015_reprocess_run.sql")},
+}
 
 
 def candidate_files(root: Optional[Path] = None) -> list[str]:
@@ -49,7 +65,7 @@ def candidate_files(root: Optional[Path] = None) -> list[str]:
     out = []
     for f in files:
         p = Path(f)
-        if f in SELF or f.startswith(SKIP_PREFIXES) or SKIP_PARTS & set(p.parts):
+        if f in SELF or f in ALLOW or f.startswith(SKIP_PREFIXES) or SKIP_PARTS & set(p.parts):
             continue
         if p.suffix.lower() in TEXT_SUFFIXES or p.name in ("Dockerfile", ".gitignore", ".env.example"):
             out.append(f)

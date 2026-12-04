@@ -1,4 +1,4 @@
-"""Silver 변환과 스트리밍 쿼리 조립 (Step 5, docs/adr/0006-step5-pre-decisions.md, 0007-silver-rules.md).
+"""Silver 변환과 스트리밍 쿼리 조립 (docs/adr/0006-silver-pre-decisions.md, 0007-silver-rules.md).
 
 Silver 는 Bronze 를 읽어 "분석할 수 있는 모양"으로 만든다:
   - 읽을 수 없는 행(`_parse_ok` 가 거짓)은 제외한다 (Bronze 에 남아 있고, 행 수 등식으로 대조한다 — D-08).
@@ -7,7 +7,7 @@ Silver 는 Bronze 를 읽어 "분석할 수 있는 모양"으로 만든다:
   - 돌발 TM 좌표를 위경도로 바꾸고, 계획 기간·장기 여부를 계산한다.
   - 기상은 긴 형태(행 = 관측 항목 1개)를 유지한다 (스트리밍 pivot 불가).
 
-변환 함수(`transform_*`)는 상태가 없어서 배치 DataFrame 으로 시험할 수 있다. 중복 제거(`dedup`)만 스트리밍에서 상태를 가진다.
+변환 함수(`transform_*`)는 상태가 없어서 배치 DataFrame 으로 테스트할 수 있다. 중복 제거(`dedup`)만 스트리밍에서 상태를 가진다.
 """
 from __future__ import annotations
 

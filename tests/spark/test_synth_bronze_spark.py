@@ -1,4 +1,4 @@
-"""STEP 2 합성 Bronze 를 Spark 로 읽는다 (설계안 3-2): 스키마가 streaming.bronze.to_bronze_typed 와 같고, Silver 변환을 거쳐 손상 행이 0 이며,
+"""합성 Bronze 를 Spark 로 읽는다 (ADR-0016): 스키마가 streaming.bronze.to_bronze_typed 와 같고, Silver 변환을 거쳐 손상 행이 0 이며,
 gold-runner 의 측정 작업(kind=measure: silver_build → silver_point → gold_stage)이 합성 폴더 안에서만 끝까지 돈다."""
 from __future__ import annotations
 

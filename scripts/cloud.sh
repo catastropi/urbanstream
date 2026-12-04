@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Mac 에서 Azure 최소 증거 배포를 다루는 도우미 (Step 12, ADR-0014). 런북: docs/runbooks/step12-cloud.md
+# Mac 에서 Azure 최소 증거 배포를 다루는 도우미 (ADR-0014). 런북: docs/runbooks/azure.md
 #
 #   scripts/cloud.sh dump              Mac 의 Postgres(마트)를 data/cloud/snapshot_<시각>.sql.gz 로 뜬다 (Mac 스택이 켜져 있어야 한다)
 #   scripts/cloud.sh up [스냅샷]       VM 에 소스·스냅샷을 올리고 postgres·api·dashboard 를 기동한다 (terraform apply 뒤)

@@ -1,4 +1,4 @@
-# Gold ERD (Step 6)
+# Gold ERD
 
 ```mermaid
 erDiagram
@@ -16,4 +16,4 @@ erDiagram
     call_audit { text ingest_id PK  bool ok  bool truncated }
 ```
 
-FK 를 두지 않은 이유: 수집 링크 밖의 `link_id`(돌발)와 시드 전 적재 순서를 허용하기 위해서다. 정합성은 DQ(Step 8)에서 본다.
+FK 를 두지 않은 이유: 수집 링크 밖의 `link_id`(돌발)와 시드 전 적재 순서를 허용하기 위해서다. 정합성은 DQ에서 본다.

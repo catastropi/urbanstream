@@ -1,4 +1,4 @@
-"""Bronze 검증 잡 (Step 4 완료 기준 1·2) — Bronze 에 쌓인 것이 Kafka 와 일치하는지 대조한다.
+"""Bronze 검증 잡 — Bronze 에 쌓인 것이 Kafka 와 일치하는지 대조한다.
 
 토픽·파티션마다 다음을 본다 (모두 Bronze 의 `_kafka_partition/_kafka_offset` 열 = lineage 덕분에 가능):
   - 중복   : 행 수 - 서로 다른 offset 수 (0 이어야 함)
@@ -7,7 +7,7 @@
   - 참고   : Bronze 시작 전에 Kafka 에 있던 메시지 수(= 백필 대상), 아직 Bronze 에 안 들어온 메시지 수(= 지연)
 실패하면 종료 코드 1. 잡이 도는 중에도 실행할 수 있다 (Bronze 파일 sink 는 커밋된 파일만 읽힌다).
 
-실행: scripts/bronze_verify.sh   (docs/runbooks/step4-bronze.md)
+실행: scripts/bronze_verify.sh   (docs/runbooks/streaming.md)
 """
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ def compare_with_kafka(spark: SparkSession, kafka_df: DataFrame, ranges: dict[in
     """Kafka 의 파티션별 메시지 수를 Bronze 의 [최소, 최대] offset 범위 기준으로 나눈다.
 
     inside = 범위 안(Bronze 와 1:1 로 대조할 구간), before = 범위 앞(Bronze 시작 전), after = 범위 뒤 또는 Bronze 에 파티션 자체가 없는 경우(뒤처짐).
-    kafka_df 는 (partition, offset) 열만 있으면 되므로 Kafka 없이도 시험할 수 있다 (tests/spark/test_verify_bronze.py).
+    kafka_df 는 (partition, offset) 열만 있으면 되므로 Kafka 없이도 테스트할 수 있다 (tests/spark/test_verify_bronze.py).
     """
     rng = spark.createDataFrame([(p, lo, hi) for p, (lo, hi) in ranges.items()], "partition INT, lo LONG, hi LONG")
     j = kafka_df.join(F.broadcast(rng), "partition", "left")

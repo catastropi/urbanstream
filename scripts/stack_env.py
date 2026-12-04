@@ -6,7 +6,7 @@
 - POSTGRES_PASSWORD, KAFKA_CLUSTER_ID 는 비어 있을 때 무작위로 만든다.
 - 비밀 값은 출력하지 않는다. 어떤 키를 추가/채웠는지 이름만 출력한다.
 - 다른 줄(SEOUL_API_KEY 등)은 한 글자도 건드리지 않는다.
-- 단 하나의 예외(Step 10, D10-3): DASHBOARD_API_KEY 가 API_KEYS 목록에 없으면 목록 끝에 `,키` 로 덧붙인다.
+- 단 하나의 예외(D10-3): DASHBOARD_API_KEY 가 API_KEYS 목록에 없으면 목록 끝에 `,키` 로 덧붙인다.
   기존 키는 한 글자도 바꾸지 않는 추가 전용이다(그래야 대시보드 키가 API 에서 통한다). 값은 출력하지 않는다.
 """
 from __future__ import annotations

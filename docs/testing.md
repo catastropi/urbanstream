@@ -10,7 +10,7 @@ CI 의 hygiene job 이 `readme --check` 로 코드와 같은지 확인한다. �
 <!-- tests:testing:start -->
 | 계층 | 테스트 함수 |
 |---|---:|
-| unit | 526 |
+| unit | 533 |
 | contract | 50 |
 | integration | 93 |
 | spark | 123 |
@@ -18,13 +18,13 @@ CI 의 hygiene job 이 `readme --check` 로 코드와 같은지 확인한다. �
 | recovery | 47 |
 | api | 59 |
 | dashboard | 75 |
-| 합계 | 977 |
+| 합계 | 984 |
 
 `data` 표시가 붙은 테스트 55개는 위 계층에 이미 들어 있다(다시 분류한 것이라 합계에 더하지 않는다).
 
 | 필요한 것 (없으면 skip) | 테스트 함수 |
 |---|---:|
-| 없음 | 660 |
+| 없음 | 667 |
 | PostgreSQL | 183 |
 | Spark | 102 |
 | Spark+PostgreSQL | 16 |
@@ -39,7 +39,7 @@ CI 의 hygiene job 이 `readme --check` 로 코드와 같은지 확인한다. �
 | `scripts/mutation_data.py` | 27 |
 <!-- tests:testing:end -->
 
-"필요한 것"은 파일 단위로 판단한다. `pg_support` 나 `GOLD_TEST_DSN` 을 쓰면 PostgreSQL, `tests/spark/` 아래면 Spark, 시험용 Kafka 브로커를 쓰면 Kafka 다.
+"필요한 것"은 파일 단위로 판단한다. `pg_support` 나 `GOLD_TEST_DSN` 을 쓰면 PostgreSQL, `tests/spark/` 아래면 Spark, 테스트용 Kafka 브로커를 쓰면 Kafka 다.
 그 환경이 없으면 해당 테스트는 실패하지 않고 skip 된다. 그래서 Mac 기본 환경에서 돌린 숫자와 CI 숫자는 다르다.
 
 ## 2. 계층마다 실제로 확인하는 것
@@ -49,7 +49,7 @@ CI 의 hygiene job 이 `readme --check` 로 코드와 같은지 확인한다. �
 | unit | `tests/unit/` | 파이썬 코드 | 시계, 파일 시스템(tmp), HTTP 응답, Gold 실행기 요청 파일 | 설정 해석, 수집기 흐름, DAG 정책, 증분 진행 기록, 재처리 포인터, compose·워크플로 정책 |
 | contract | `tests/contract/` | 실제 API 응답을 녹화한 파일 | 외부 API 호출 | 소스 5종 응답이 계약(스키마)과 맞는지 |
 | integration | `tests/integration/` | PostgreSQL 17 + PostGIS (CI), 마이그레이션 001~015 | 없음 | Gold 적재, 범위 교체, DQ 규칙, 마트, 역할 권한, 작업 잠금 |
-| spark | `tests/spark/` | Spark 4.1.3 (local), 일부는 PostgreSQL, 일부는 시험용 Kafka 3.9.2 | 운영 Kafka 대신 시험 토픽 | Bronze·Silver 변환과 중복 제거, 재처리 빌드, Gold 스테이징, 재시작 뒤 이어 쓰기 |
+| spark | `tests/spark/` | Spark 4.1.3 (local), 일부는 PostgreSQL, 일부는 테스트용 Kafka 3.9.2 | 운영 Kafka 대신 테스트 토픽 | Bronze·Silver 변환과 중복 제거, 재처리 빌드, Gold 스테이징, 재시작 뒤 이어 쓰기 |
 | recovery | `tests/recovery/` | 복구 스크립트 | `docker` 명령(가짜 docker), Kafka 는 weekly 에서만 진짜 | `recover.py`, `host_watch.py`, `drill.py` 의 판단과 순서 |
 | api | `tests/api/` | FastAPI TestClient, 일부는 PostgreSQL | 없음 | 인증, 속도 제한, 페이지, 경계값, SQL 주입 방어, OpenAPI 스냅샷 |
 | dashboard | `tests/dashboard/` | Streamlit AppTest | API 응답 | 화면 구성, 호출 예산, 시간 표시 |
@@ -66,7 +66,7 @@ CI 의 hygiene job 이 `readme --check` 로 코드와 같은지 확인한다. �
 | `scripts/mutation_data.py` | 재처리(Silver 포인터, 실행 이력, Gold 범위 교체), 중복 제거, 평소 적재의 불변성, DQ 판정, 증분 스테이징, 작업 잠금 | CI: 데이터 코드가 바뀐 push(`mutation-data`, Spark 항목 제외). weekly: Spark 포함 전체 |
 | `scripts/mutation_api.py` | API 인증·제한·페이지·SQL | CI: API 가 바뀐 push. weekly: 전체 |
 | `scripts/mutation_dashboard.py` | 대시보드 | CI: 매 push |
-| `scripts/mutation_ci.py` | 워크플로, gitleaks, compose, Terraform 같은 CI 안전장치 | weekly (STEP 5 전에는 손으로만 돌렸다) |
+| `scripts/mutation_ci.py` | 워크플로, gitleaks, compose, Terraform 같은 CI 안전장치 | weekly |
 
 `mutation_ci.py` 의 항목은 CI 설정을 지키는 장치이고 데이터 처리 로직이 아니다. 데이터 로직은 `mutation_data.py` 가 맡는다.
 
@@ -84,7 +84,7 @@ CI 의 hygiene job 이 `readme --check` 로 코드와 같은지 확인한다. �
 
 | 날짜 | 어디서 | 명령 | 결과 | 비고 |
 |---|---|---|---|---|
-| 2026-11-28 | 클라우드 Linux, Python 3.12, PostgreSQL 16 + PostGIS 3, Spark 4.1.3 (local, Java 21) | `pytest -m "not spark"` + `pytest tests/spark` (Kafka 시험 제외) | 1,059 passed / 3 skipped, Spark 151 passed / 6 skipped, 실패 0 | STEP 5 적용본. PG 16 이라 CI(17)와 다르다 |
+| 2026-11-28 | 클라우드 Linux, Python 3.12, PostgreSQL 16 + PostGIS 3, Spark 4.1.3 (local, Java 21) | `pytest -m "not spark"` + `pytest tests/spark` (Kafka 테스트 제외) | 1,059 passed / 3 skipped, Spark 151 passed / 6 skipped, 실패 0 | 적용본. PG 16 이라 CI(17)와 다르다 |
 | 2026-11-28 | 같은 환경 | `scripts/mutation_data.py` | 잡힘 27 / 못 잡음 0 | 보강 전 첫 실행은 25 / 2 |
 | 2026-11-28 | 같은 환경 | `scripts/mutation_api.py`, `scripts/mutation_dashboard.py` | 잡힘 30 / 30, 33 / 33 | |
 | 2026-11-28 | 같은 환경 | `scripts/mutation_ci.py` | 잡힘 65 / 못 잡음 0 | ci.yml 이 바뀌어 정의 2건을 고친 뒤 |

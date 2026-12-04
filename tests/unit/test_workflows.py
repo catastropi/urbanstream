@@ -1,4 +1,4 @@
-"""GitHub Actions 워크플로 정적 점검 (Step 11). 실제 실행은 GitHub 에서만 가능하므로, 여기서는 '위험한 모양이 없는지'를 지킨다."""
+"""GitHub Actions 워크플로 정적 점검. 실제 실행은 GitHub 에서만 가능하므로, 여기서는 '위험한 모양이 없는지'를 지킨다."""
 import re
 from pathlib import Path
 
@@ -57,7 +57,7 @@ def test_actions_are_pinned_not_floating(f):
         ref = u.split("@", 1)[1]
         assert ref not in ("main", "master", "latest"), f"{u}: 움직이는 참조"
         assert SHA_REF.match(ref) or TAG_REF.match(ref), f"{u}: 40자 SHA 또는 vN 이어야 한다"
-        assert u.split("/")[0] in ("actions", "github"), f"{u}: 1st-party 액션만 쓴다(제3자는 DEFERRED 검토 후)"
+        assert u.split("/")[0] in ("actions", "github"), f"{u}: 1st-party 액션만 쓴다(제3자는 따로 검토한 뒤)"
 
 
 @pytest.mark.parametrize("f", FILES, ids=lambda p: p.name)
@@ -150,14 +150,14 @@ def test_weekly_schedule_and_full_history_scan():
 
 
 def test_weekly_recovery_kafka_checks_the_download_and_runs_the_crash_tests():
-    """STEP 3B: 내려받은 Kafka 배포판은 sha512 로 확인한 뒤에만 푼다. 운영과 같은 버전(3.9.2)."""
+    """내려받은 Kafka 배포판은 sha512 로 확인한 뒤에만 푼다. 운영과 같은 버전(3.9.2)."""
     job = load("weekly.yml")["jobs"]["recovery-kafka"]
     runs = [s.get("run", "") for s in job["steps"]]
     dl = next(r for r in runs if "kafka.tgz" in r)
     assert dl.index("sha512sum -c") < dl.index("tar xzf")
     assert job["env"]["KAFKA_VERSION"] == "3.9.2" and len(job["env"]["KAFKA_SHA512"]) == 128
     compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
-    assert "apache/kafka:3.9.2" in compose, "운영 Kafka 버전이 바뀌면 시험 브로커 버전도 같이 바꾼다"
+    assert "apache/kafka:3.9.2" in compose, "운영 Kafka 버전이 바뀌면 테스트 브로커 버전도 같이 바꾼다"
     joined = "\n".join(runs)
     for f in ("test_bronze_recover_kafka.py", "test_crash_restart_kafka.py", "test_silver_restart.py", "test_publisher_kafka.py"):
         assert f in joined
@@ -175,7 +175,7 @@ def test_workflow_script_references_exist():
 
 def test_dags_jobs_do_not_install_api_requirements():
     """Airflow constraints 가 fastapi 를 0.136.x 로 고정해 requirements-api(fastapi==0.162.0)와 충돌한다(11-09 실제 CI 실패).
-    DAG 파싱 시험에는 requirements.txt + pytest 면 충분하다."""
+    DAG 파싱 테스트에는 requirements.txt + pytest 면 충분하다."""
     for name in ("ci.yml", "weekly.yml"):
         job = load(name)["jobs"]["dags"]
         runs = "\n".join(s.get("run", "") for s in job["steps"])
@@ -197,5 +197,5 @@ def test_marker_and_path_combinations_select_something():
             for path in re.findall(r"\btests/[\w/.-]+", rest):
                 checked += 1
                 rel = path if path.endswith(".py") else path.rstrip("/") + "/x.py"
-                assert marker in lp.layers_for(rel), f"{f.name}: -m {marker} {path} → 선택되는 시험이 0개"
+                assert marker in lp.layers_for(rel), f"{f.name}: -m {marker} {path} → 선택되는 테스트가 0개"
     assert checked >= 0

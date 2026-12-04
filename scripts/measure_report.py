@@ -1,4 +1,4 @@
-"""STEP 2 결과 정리 (설계안 5·9장): 원시 기록 → 요약 CSV(docs/performance/*.csv) → docs/performance.md 의 표.
+"""결과 정리 (ADR-0016): 원시 기록 → 요약 CSV(docs/performance/*.csv) → docs/performance.md 의 표.
 
 숫자는 이 스크립트가 CSV 에서 만든다. 손으로 고치지 않는다. docs/performance.md 의 <!-- measure:표이름 --> ~ <!-- /measure:표이름 --> 사이만
 다시 쓰고 나머지 글은 그대로 둔다(문서가 없으면 뼈대를 만든다).
@@ -304,9 +304,9 @@ def md_table(rows: list[dict], cols: list[tuple[str, str]]) -> str:
     return head + "\n".join("| " + " | ".join(cell(r.get(k)) for k, _ in cols) + " |" for r in rows)
 
 
-DOC_SKELETON = """# 성능·규모 측정 결과 (STEP 2)
+DOC_SKELETON = """# 성능·규모 측정 결과
 
-측정 방법과 안전장치는 [runbooks/measure.md](runbooks/measure.md), 설계 근거는 STEP 2 설계안이다.
+측정 방법과 안전장치는 [runbooks/measure.md](runbooks/measure.md), 설계 근거는 [adr/0016-performance-measurement.md](adr/0016-performance-measurement.md).
 아래 표는 `scripts/measure_report.py` 가 `docs/performance/*.csv` 에서 만든다. 손으로 고치지 않는다.
 모든 값은 운영 중(수집 켜 둠) Mac 한 대에서 잰 것이다. 파일 캐시는 비우지 않았다(warm).
 
@@ -340,7 +340,7 @@ DOC_SKELETON = """# 성능·규모 측정 결과 (STEP 2)
 <!-- measure:m7 -->
 <!-- /measure:m7 -->
 
-## 개선 작업 판정 (설계안 2-3)
+## 개선 작업 판정 (ADR-0016)
 <!-- measure:decide -->
 <!-- /measure:decide -->
 
@@ -414,7 +414,7 @@ def build(cfg: dict, root: Path = ROOT, *, storage: bool = False, since: Optiona
         doc = replace_section(doc, "decide", "\n".join([
             f"- M-2 배치 COPY: 10× 로더 최대 메모리 {dec['loader_peak_10x_mib']} MiB (기준 {cfg['decide']['m2_loader_peak_mib']}), "
             f"5×→10× 적재 시간비 {dec['time_ratio_5_to_10']} (기준 {cfg['decide']['m2_time_ratio_5_to_10']}) → {dec['verdict']}",
-            "- H-5 compaction: " + ("측정 부족" if not m7 else ("조건 넘음: compaction 설계안을 따로 올린다" if h5
+            "- H-5 compaction: " + ("측정 부족" if not m7 else ("조건 넘음: compaction 을 따로 설계한다" if h5
                                                                else f"조건 안 넘음(읽기 시간 {int(cfg['decide']['h5_min_read_cut'] * 100)}% 이상 줄지 않음)"))]))
         p.write_text(doc, encoding="utf-8")
     return {"active": active, "m7": m7, "decide": dec, "m1": m1, "m2": m2, "m4": m4, "m3": m3, "coverage": cov}

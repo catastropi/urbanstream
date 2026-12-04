@@ -1,4 +1,4 @@
-# UrbanStream 대시보드 이미지 (Step 10). 결정 근거: docs/adr/0012-step10-dashboard.md
+# UrbanStream 대시보드 이미지. 결정 근거: docs/adr/0012-dashboard.md
 # 작게: python slim 위에 requirements-dashboard.txt 만 설치하고 dashboard/ 폴더만 복사한다. 테스트·문서·데이터·.env 는 .dockerignore 로 빠진다.
 # 비밀(대시보드 API 키)은 이미지에 넣지 않는다 — 실행 때 환경 변수로만 받는다.
 ARG PYTHON_IMAGE=python:3.12-slim-bookworm

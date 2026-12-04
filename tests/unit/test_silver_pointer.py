@@ -1,4 +1,4 @@
-"""재처리 포인터 (STEP 1, streaming/silver_pointer.py). pyspark 없이 돈다. 설계안 5-1 의 U1~U5."""
+"""재처리 포인터 (streaming/silver_pointer.py). pyspark 없이 돈다. ADR-0015 의 테스트 계획 U1~U5."""
 from __future__ import annotations
 
 import json

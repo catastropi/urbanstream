@@ -1,6 +1,6 @@
-"""대시보드 시험용 가짜 API. 실제 API 와 같은 {data, meta[, page]} 모양의 합성 데이터를 돌려준다.
+"""대시보드 테스트용 가짜 API. 실제 API 와 같은 {data, meta[, page]} 모양의 합성 데이터를 돌려준다.
 (Postgres·PostGIS 가 없는 환경에서 화면 코드를 돌리기 위한 것이다. 값은 현실 데이터가 아니다.)
-tests/support 에 두는 이유: tests 아래에 __init__.py 를 두면 패키지 이름을 가린다 (HANDOFF 6장)."""
+tests/support 에 두는 이유: tests 아래에 __init__.py 를 두면 패키지 이름을 가린다."""
 from __future__ import annotations
 
 import json
@@ -126,7 +126,7 @@ _SNAPSHOT = None
 
 def _validate_like_api(path: str, params: dict):
     """실제 API 처럼 OpenAPI 스냅샷의 필수 매개변수·정수 범위·최대 길이를 검사해 422 를 돌려준다.
-    (Mac 에서 버스 route_id 누락이 422 로 드러났다 — 가짜 API 가 너그러워서 시험이 못 잡았다. D-176)"""
+    (Mac 에서 버스 route_id 누락이 422 로 드러났다 — 가짜 API 가 너그러워서 테스트가 못 잡았다. D-176)"""
     global _SNAPSHOT
     if _SNAPSHOT is None:
         from pathlib import Path

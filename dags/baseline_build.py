@@ -23,7 +23,7 @@ DEFAULT_ARGS = {"owner": "urbanstream", "retries": 3, "retry_delay": pendulum.du
     default_args=DEFAULT_ARGS,
     on_failure_callback=jobs.on_failure,
     dagrun_timeout=pendulum.duration(hours=2),
-    tags=["mart", "baseline", "step7b"],
+    tags=["mart", "baseline"],
 )
 def baseline_build():
     @task(on_failure_callback=jobs.on_failure)

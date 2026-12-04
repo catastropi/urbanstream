@@ -22,7 +22,7 @@ DEFAULT_ARGS = {"owner": "urbanstream", "retries": 1, "retry_delay": pendulum.du
     default_args=DEFAULT_ARGS,
     on_failure_callback=jobs.on_failure,
     dagrun_timeout=pendulum.duration(minutes=30),
-    tags=["anomaly", "step8c"],
+    tags=["anomaly"],
 )
 def anomaly_scan():
     @task(on_failure_callback=jobs.on_failure)

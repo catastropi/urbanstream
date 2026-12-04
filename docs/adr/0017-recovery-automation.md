@@ -1,28 +1,28 @@
-# ADR-0017: STEP 3B 복구 자동화와 장애 훈련
+# ADR-0017: 복구 자동화와 장애 훈련
 
-- 상태: 채택 (2026-11-26). 설계안 13장의 결정 1~12 를 권고안(A)대로 승인받았다. 승인 조건은 "현재 코드·버전과 맞으면" 이었고,
+- 상태: 채택 (2026-11-26). 결정 1~12 를 권고안(A)대로 승인받았다. 승인 조건은 "현재 코드·버전과 맞으면" 이었고,
   맞지 않은 4곳은 아래 3장처럼 설계를 코드에 맞춰 바꿨다.
 - 관련 코드: `config/recovery.yaml`, `scripts/recover.py`, `scripts/host_watch.py`, `scripts/drill.py`, `scripts/hostlib.py`,
   `batch/jobs.py`(작업 잠금), `batch/dq_jobs.py`(DQ 차단 즉시 실패, silver_verify 실행 위치), `batch/stage_runner.py`(`kind=silver_verify`).
-  절차: `docs/runbooks/recovery.md`. 기록: `docs/recovery-drills.md`, DEFERRED U장(D-293~D-303).
+  절차: `docs/runbooks/recovery.md`. 기록: `docs/recovery-drills.md`, [incidents.md](../incidents.md), [limitations.md](../limitations.md).
 
 ## 1. 맥락
 
 11-16~11-25 사이 실제로 생긴 장애(Kafka 보존 초과, Airflow 폭주, Kafka unhealthy, 버스 표 DQ 차단, Docker Desktop 정지, 좀비, launchd)는
 모두 사람이 로그를 읽고 그때그때 명령을 골라 풀었다. 가장 큰 장애(11-24~25 Docker 정지)에서는 알림이 0건이었다. 알림을 보내는
-monitor 컨테이너가 Docker 와 같이 멈췄기 때문이다(D-126). 고아 재시도가 같은 Gold 작업을 두 번 돌린 일(D-212)은 STEP 3A 의
+monitor 컨테이너가 Docker 와 같이 멈췄기 때문이다(D-126). 고아 재시도가 같은 Gold 작업을 두 번 돌린 일(D-212)은
 gold-runner 로 Spark 는 하나만 뜨게 됐지만, 같은 작업의 DB 쓰기가 겹치는 것은 막지 못했다.
 
-제약: 11-25 부터 수집 2주(STEP 2 측정의 바탕)가 돌고 있다. 그동안 일부러 수집을 끊으면 안 된다. 사용자는 Mac 한 대에서
+제약: 11-25 부터 수집 2주(성능 측정의 바탕)가 돌고 있다. 그동안 일부러 수집을 끊으면 안 된다. 사용자는 Mac 한 대에서
 명령을 복사해 붙이는 방식으로 운영한다.
 
 ## 2. 결정
 
 | # | 결정 | 이유 |
 |---|---|---|
-| 1 | 수집을 끊는 Mac 훈련(kafka-stop, docker-restart)은 STEP 2 무거운 측정 뒤(12-16 이후 예상) | 측정을 해치지 않는다. 공백은 훈련으로 따로 센다 |
+| 1 | 수집을 끊는 Mac 훈련(kafka-stop, docker-restart)은 무거운 측정 뒤(12-16 이후 예상) | 측정을 해치지 않는다. 공백은 훈련으로 따로 센다 |
 | 2 | 3B-1 을 12-08 이전에 한 번 적용 | 작업 잠금·silver_verify 이동·감시는 측정 기간의 실패를 줄인다 |
-| 3 | 실제 Kafka 시험은 CI weekly(`recovery-kafka` 잡) | 매 push 는 가볍게 둔다 |
+| 3 | 실제 Kafka 테스트는 CI weekly(`recovery-kafka` 잡) | 매 push 는 가볍게 둔다 |
 | 4 | Bronze 체크포인트 복구는 미리보기 + `--apply` + `yes` | 데이터를 잃었다고 확정하는 조치라 사람이 본다 |
 | 5 | Docker·monitor 가 멈췄을 때 알림은 host_watch(호스트 Python, 외부 계정 없음) | 가장 큰 빈칸을 계정 없이 메운다. Mac 이 꺼진 경우는 여전히 못 잡는다 |
 | 6 | Docker Desktop 재시작은 런북의 두 명령을 사람이 친다 | 다른 앱·VM 전체에 영향이 크다 |
@@ -33,21 +33,21 @@ gold-runner 로 Spark 는 하나만 뜨게 됐지만, 같은 작업의 DB 쓰기
 | 11 | 고아 재시도 잠금은 PostgreSQL 세션 잠금(`pg_try_advisory_lock(3217, crc32(이름))`) | 모든 실행 위치가 이미 DB 에 붙는다. 프로세스가 죽으면 연결과 함께 저절로 풀린다 |
 | 12 | 훈련 기록은 `docs/recovery-drills.md`(커밋) + `data/drills/`(원시) | 완료 판정이 '기록이 있음' 이다 |
 
-## 3. 설계안과 달라진 것 (호환성 검증, 11-26)
+## 3. 처음 설계와 달라진 것 (호환성 검증, 11-26)
 
-| 설계안 | 실제 코드 | 바꾼 것 |
+| 처음 설계 | 실제 코드 | 바꾼 것 |
 |---|---|---|
 | host_watch 가 monitor 의 박동 파일을 본다 | 박동 파일은 monitor 컨테이너 안 `/tmp` 에 있어 호스트에서 보이지 않는다 | `ops.monitor_state.heartbeat_at`(DB) + 컨테이너 상태로 본다 |
 | `check_upstream` 재시도 3→1 | `check_upstream` 은 DQ 차단 확인과 적재 확인 두 가지를 한다. 적재 확인은 기다리면 풀린다 | DQ 차단만 `AirflowFailException` 으로 재시도 없이 실패, 적재 확인은 재시도 3회 그대로 |
 | 수집기·scheduler 컨테이너 시계를 각각 비교 | 컨테이너는 모두 하나의 Docker VM 시계를 쓴다 | Mac 시계와 VM 시계 하나만 비교한다(두 컨테이너 값 차이는 측정 오차로 표시) |
 | (없음) | `tests/spark/test_synth_bronze.py` 와 `tests/unit/test_synth_bronze.py` 의 파일 이름이 같아 `pytest` 전체 수집이 오류로 멈춘다 | Spark 쪽을 `test_synth_bronze_spark.py` 로 바꿨다(D-298) |
 
-설계안은 수집기를 다시 빌드한다고 했지만, 시계 보정을 넣지 않았으므로 수집기는 바뀌지 않는다. 적용할 때 수집 공백이 없다.
+처음 설계는 수집기를 다시 빌드한다고 했지만, 시계 보정을 넣지 않았으므로 수집기는 바뀌지 않는다. 적용할 때 수집 공백이 없다.
 compose 도 바뀌지 않는다. gold-runner 는 코드를 마운트하므로 `docker restart` 만 한다.
 
-## 4. 시나리오와 시험
+## 4. 시나리오와 테스트
 
-| # | 시나리오 | 감지 | 복구 | 자동 시험 |
+| # | 시나리오 | 감지 | 복구 | 자동 테스트 |
 |---|---|---|---|---|
 | R1 | Kafka 보존 초과로 Bronze OffsetOutOfRange (D-255) | diagnose, host_watch | `recover.py bronze` | `tests/spark/test_bronze_recover_kafka.py`(명령 단위 포함), `tests/recovery/test_recover_cli.py` |
 | R2 | spark-bronze 가 배치 도중 kill -9 | host_watch | 자동 재시작 / `docker start` | `tests/spark/test_crash_restart_kafka.py` |
@@ -62,10 +62,10 @@ compose 도 바뀌지 않는다. gold-runner 는 코드를 마운트하므로 `d
 | R11 | launchd 가 주기 실행 안 함 (D-290) | `stack.sh check` 의 host_watch 줄 | `--start` | `test_host_watch.py` (스스로 반복·PID 파일) |
 | R12 | monitor 가 멈춤 (D-126) | host_watch 박동 10분 | `docker start` | `test_host_watch.py` (깨어난 직후 유예 포함) |
 | R13 | 웹훅 5xx | 다음 성공에 "이전 전달 실패 N건" | — | `tests/integration/test_notify_pg.py` |
-| R14 | Mac 이 꺼짐·잠듦 | 감지 못 함 | — | 시험하지 않음(한계) |
+| R14 | Mac 이 꺼짐·잠듦 | 감지 못 함 | — | 테스트하지 않음(한계) |
 
-시험하지 않은 것: Docker Desktop 자체, Mac 절전, VM 시계의 실제 지연. 판단 로직만 가짜 `docker` 로 시험하고 실제 동작은
-훈련과 자연 발생 기록으로 남긴다. 실제 Kafka 시험은 시험 전용 KRaft 브로커(운영과 같은 3.9.2)를 시험이 직접 띄우고 죽인다.
+테스트하지 않은 것: Docker Desktop 자체, Mac 절전, VM 시계의 실제 지연. 판단 로직만 가짜 `docker` 로 테스트하고 실제 동작은
+훈련과 자연 발생 기록으로 남긴다. 실제 Kafka 테스트는 테스트 전용 KRaft 브로커(운영과 같은 3.9.2)를 테스트가 직접 띄우고 죽인다.
 
 ## 5. 결과
 

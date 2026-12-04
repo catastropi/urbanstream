@@ -24,7 +24,7 @@ DEFAULT_ARGS = {"owner": "urbanstream", "retries": 2, "retry_delay": pendulum.du
     default_args=DEFAULT_ARGS,
     on_failure_callback=jobs.on_failure,
     dagrun_timeout=pendulum.duration(minutes=50),
-    tags=["gold", "step7a"],
+    tags=["gold"],
 )
 def gold_intraday():
     @task(pool="gold_io", on_failure_callback=jobs.on_failure, execution_timeout=pendulum.duration(minutes=45))

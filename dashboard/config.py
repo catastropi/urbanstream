@@ -28,7 +28,7 @@ class ConfigError(ValueError):
 class Settings:
     api_url: str
     api_key: str = field(repr=False)
-    ttl_scale: float = 1.0               # 0 이면 캐시 끔(시험·점검용)
+    ttl_scale: float = 1.0               # 0 이면 캐시 끔(테스트·점검용)
     timeout_sec: float = 8.0
     budget_per_min: int = 100            # 클라이언트 쪽 호출 상한 — 서버 한도(분당 120)보다 낮게
     max_entries: int = 64

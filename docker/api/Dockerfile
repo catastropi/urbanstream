@@ -1,4 +1,4 @@
-# UrbanStream API 이미지 (Step 9). 결정 근거: docs/adr/0011-step9-api.md
+# UrbanStream API 이미지. 결정 근거: docs/adr/0011-api.md
 # 작게: python slim 위에 requirements-api.txt 만 설치하고 api/ 폴더만 복사한다. 테스트·문서·데이터·.env 는 .dockerignore 로 빠진다.
 # 비밀(API 키·DB 비밀번호)은 이미지에 넣지 않는다 — 실행 때 환경 변수로만 받는다.
 ARG PYTHON_IMAGE=python:3.12-slim-bookworm

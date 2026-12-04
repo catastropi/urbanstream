@@ -1,6 +1,6 @@
 """gold-runner 의 실제 경로: Airflow 쪽 request_stage → 실행기 → 실제 spark-submit(gold_stage.py) → manifest.
 
-가짜 runner 를 쓰는 단위 시험(tests/unit/test_stage_runner.py)이 확인하지 못하는 두 가지를 본다.
+가짜 runner 를 쓰는 단위 테스트(tests/unit/test_stage_runner.py)가 확인하지 못하는 두 가지를 본다.
   - 실행기가 만드는 spark-submit 명령이 실제로 돈다 (gold_stage.py 를 스크립트로 실행해도 batch.* 를 import 한다).
   - 만든 Parquet 폴더가 다른 사용자도 지울 수 있는 권한(777)이다. 운영에서는 spark 사용자(185)가 만들고 Airflow(50000)가 지운다.
 spark-submit 은 pyspark 패키지에 들어 있는 것을 쓴다 (컨테이너에서는 /opt/spark/bin/spark-submit).

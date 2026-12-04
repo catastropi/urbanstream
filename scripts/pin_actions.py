@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""워크플로의 `uses: owner/repo@vN` 을 커밋 SHA 로 고정한다 (Step 11, ADR-0013 D11-9). **사용자 Mac 에서 한 번** 실행한다.
+"""워크플로의 `uses: owner/repo@vN` 을 커밋 SHA 로 고정한다 (ADR-0013 D11-9). **Mac 에서 한 번** 실행한다.
 
   python scripts/pin_actions.py --check     고정 안 된 액션 목록만 본다(바꾸지 않음. 종료 코드 1 = 고정 안 된 것이 있음)
   python scripts/pin_actions.py             태그를 SHA 로 바꾸고 원래 태그를 주석으로 남긴다:  uses: actions/checkout@<40자리> # v6

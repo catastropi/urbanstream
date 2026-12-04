@@ -1,10 +1,10 @@
-"""장애 훈련 (STEP 3B, 설계안 7-4). 일부러 고장을 내고, 알림이 오는지·되돌린 뒤 회복하는지 보고, 결과를 기록한다.
+"""장애 훈련 (ADR-0017). 일부러 고장을 내고, 알림이 오는지·되돌린 뒤 회복하는지 보고, 결과를 기록한다.
 
-언제 하나: 수집을 끊는 훈련(kafka-stop, docker-restart)은 STEP 2 무거운 측정이 끝난 뒤(12-16 이후 예상)에만 한다.
+언제 하나: 수집을 끊는 훈련(kafka-stop, docker-restart)은 무거운 측정이 끝난 뒤(12-16 이후 예상)에만 한다.
           수집 2주(~12-08)와 측정 기간에는 하지 않는다. 그때는 check 와 webhook-test(recovery_drill.sh)만 한다.
 
   python scripts/drill.py list                       훈련 목록 (최대 시간, 수집 공백 여부)
-  python scripts/drill.py check                      실행 전 검사만 (STEP 2 의 measure_guard 와 같은 검사)
+  python scripts/drill.py check                      실행 전 검사만
   python scripts/drill.py run monitor-stop           검사 → 무엇을 멈추고 언제 되돌리는지 보여 주고 yes → 실행 → 되돌림 → 회복 확인 → 기록
   python scripts/drill.py restore monitor-stop       되돌리는 명령만 (훈련이 중간에 끊겼을 때)
   python scripts/drill.py record --scenario R8 --start "11-24 05:00" --end "11-24 09:10" --result "실패 기록" --memo "..."
@@ -66,7 +66,7 @@ DRILLS: dict[str, Drill] = {d.name: d for d in [
           [], [[sys.executable, str(H.ROOT / "scripts" / "recover.py"), "resume", "--in-drill"]],
           manual="1) 이 터미널은 그대로 두고 다른 터미널에서: osascript -e 'quit app \"Docker\"'\n"
                  "2) host_watch 알림(약 3분)을 기다린다\n3) open -a Docker → 고래 아이콘이 running 이 되면 이 터미널에서 Enter"),
-    Drill("recover-rehearsal", "R1", "시험 토픽(test.recover.*)으로 OffsetOutOfRange 를 만들고 복구 도구로 고친다. 운영 토픽·체크포인트는 건드리지 않는다",
+    Drill("recover-rehearsal", "R1", "테스트 토픽(test.recover.*)으로 OffsetOutOfRange 를 만들고 복구 도구로 고친다. 운영 토픽·체크포인트는 건드리지 않는다",
           "tests/spark/test_bronze_recover_kafka.py 통과",
           [["docker", "compose", "--profile", "core", "--profile", "streaming", "run", "--rm", "--no-deps", "-T",
             "-e", "URBANSTREAM_TEST_KAFKA_BOOTSTRAP=kafka:19092", "-v", f"{H.ROOT / 'tests'}:/app/tests:ro",
@@ -212,7 +212,7 @@ def run_drill(name: str, cfg: dict, *, yes: bool = False, runner=subprocess.run,
         if dr.breaks and not broke_ok:
             reason = "고장 내기 실패"
         elif dr.name == "recover-rehearsal":
-            reason = "시험 끝"
+            reason = "테스트 끝"
         else:
             print(f"알림이 오는지 본다. 되돌리려면 Enter (최대 {spec['max_min']}분 뒤 자동).", flush=True)
             reason = wait_for_restore(max_sec, wait_input=wait_input, clock_fn=clock_fn)
@@ -268,7 +268,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     sub.add_parser("check")
     r = sub.add_parser("run")
     r.add_argument("name", choices=list(DRILLS))
-    r.add_argument("--yes", action="store_true", help="확인 질문 없이 (시험용)")
+    r.add_argument("--yes", action="store_true", help="확인 질문 없이 (테스트용)")
     rs = sub.add_parser("restore")
     rs.add_argument("name", choices=list(DRILLS))
     rc = sub.add_parser("record", help="자연 발생 장애 기록")

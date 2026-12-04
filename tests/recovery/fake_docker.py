@@ -1,4 +1,4 @@
-"""시험용 가짜 `docker`. tests/recovery 의 시험이 PATH 앞에 이 파일을 'docker' 로 둔다. 실제 Docker 를 부르지 않는다.
+"""테스트용 가짜 `docker`. tests/recovery 의 테스트가 PATH 앞에 이 파일을 'docker' 로 둔다. 실제 Docker 를 부르지 않는다.
 
 상태는 FAKE_DOCKER_STATE(JSON 파일)에 있다:
   {"mode": "ok" | "hang" | "down",

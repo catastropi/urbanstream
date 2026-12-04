@@ -1,5 +1,5 @@
-# 릴리스 이미지 게시 (Step 11, ADR-0013 D11-8). 배포가 아니다 — 배포할 서버가 없고 스택은 사용자 Mac 의 compose 로 돈다.
-# 태그 v<major>.<minor>.<patch> 를 푸시할 때만 api·dashboard 이미지를 만들어 GHCR 에 올린다(linux/amd64). Airflow·Spark 이미지는 올리지 않는다(DEFERRED).
+# 릴리스 이미지 게시 (ADR-0013 D11-8). 배포가 아니다 — 배포할 서버가 없고 스택은 Mac 의 compose 로 돈다.
+# 태그 v<major>.<minor>.<patch> 를 푸시할 때만 api·dashboard 이미지를 만들어 GHCR 에 올린다(linux/amd64). Airflow·Spark 이미지는 올리지 않는다(docs/limitations.md D-186).
 # 쓰는 비밀은 GITHUB_TOKEN 뿐이고, 쓰기 권한(packages: write)은 이 job 에만 있다.
 name: release
 

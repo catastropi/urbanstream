@@ -1,4 +1,4 @@
-"""작업 잠금(batch/jobs.job_lock, STEP 3B 4장)의 흐름. 실제 PostgreSQL 동작은 tests/integration/test_job_lock_pg.py."""
+"""작업 잠금(batch/jobs.job_lock, 4장)의 흐름. 실제 PostgreSQL 동작은 tests/integration/test_job_lock_pg.py."""
 from __future__ import annotations
 
 import pytest

@@ -1,4 +1,4 @@
-"""Bronze → Silver 재처리 (STEP 1, batch/silver_rebuild.py · streaming/silver_read.py). 설계안 5-2 의 S1~S11.
+"""Bronze → Silver 재처리 (batch/silver_rebuild.py · streaming/silver_read.py). ADR-0015 의 테스트 계획 S1~S11.
 
 운영과 같은 폴더 모양을 쓴다: Bronze 는 파일 sink(_spark_metadata 포함), Silver 는 스트리밍 쿼리(availableNow)가 만든다.
 날짜는 2026-11-03(KST) 이고 재처리 날짜 가드(그제 이전)를 통과한다.

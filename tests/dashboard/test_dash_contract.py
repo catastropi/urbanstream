@@ -38,7 +38,7 @@ def test_dashboard_only_reads_get_endpoints_that_need_auth():
 
 
 def test_fake_api_payloads_cover_every_field_the_dashboard_reads():
-    """가짜 API 가 실제 계약의 모양을 따르는지: 선언한 필드가 가짜 응답 항목에도 있어야 화면 시험이 의미가 있다."""
+    """가짜 API 가 실제 계약의 모양을 따르는지: 선언한 필드가 가짜 응답 항목에도 있어야 화면 테스트가 의미가 있다."""
     for ep in C.ALL_ENDPOINTS:
         payload = D.payload_for(ep.path, {"link_id": "L", "geometry": "true"})
         data = payload["data"]

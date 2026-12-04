@@ -1,4 +1,4 @@
-"""Step 7b 마트 계산 (Postgres SQL). Airflow DAG(baseline_build, bus_delay)가 부르는 얇은 함수 모음.
+"""마트 계산 (Postgres SQL). Airflow DAG(baseline_build, bus_delay)가 부르는 얇은 함수 모음.
 
 - 계산은 Spark 가 아니라 SQL 이다: 데이터가 작다(링크 4개·노선 1개, ADR-0009 §2).
 - 마트 표는 파생물이라 **날짜 범위를 지우고 다시 넣는다**(한 트랜잭션). 같은 구간을 다시 돌려도 결과가 같다.
@@ -185,7 +185,7 @@ def build_bus_section_time(d0: date, d1: date, *, max_gap_sec: int = SECTION_MAX
     return {"window": [d0.isoformat(), d1.isoformat()], "traversals": n}
 
 
-# ====================================================================== Step 7c
+# ====================================================================== 돌발 영향, 날씨·교통, 창고 관리
 
 INCIDENT_FINALIZE_AFTER_HOURS = 24      # absent_since 가 이만큼 지나야 확정 (다시 나타나는 돌발을 거른다)
 INCIDENT_MATCH_RADIUS_M = 300.0         # 돌발 → 수집 링크 거리 상한 (link_id 가 안 맞을 때)

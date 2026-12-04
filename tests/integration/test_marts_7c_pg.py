@@ -1,4 +1,4 @@
-"""Step 7c (batch/marts.py 7c 부분, batch/maintenance.py, sql/007) — 실제 Postgres 에서 값·멱등·확정 규칙·권한을 확인한다."""
+"""(batch/marts.py 7c 부분, batch/maintenance.py, sql/007) — 실제 Postgres 에서 값·멱등·확정 규칙·권한을 확인한다."""
 from __future__ import annotations
 
 from datetime import date, datetime, timedelta, timezone
@@ -215,7 +215,7 @@ def test_unpopulated_baseline_fails_with_clear_message_and_changes_nothing(pg):
 
 
 def test_every_builder_runs_as_gold_writer(pg):
-    """Mac 에서 발견: 샌드박스 테스트가 관리자 계정이라 gold_writer 의 권한 누락(mv_link_baseline 읽기)을 못 잡았다.
+    """Mac 에서 발견: 개발 환경 테스트가 관리자 계정이라 gold_writer 의 권한 누락(mv_link_baseline 읽기)을 못 잡았다.
     모든 마트 빌더와 선행 검사를 실제 DAG 가 쓰는 역할(gold_writer)로 돌린다."""
     _link(pg, "L1"); _base(pg); _refresh(pg)
     first, absent = MON2 + timedelta(minutes=10), MON2 + timedelta(minutes=40)

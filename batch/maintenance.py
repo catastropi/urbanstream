@@ -1,4 +1,4 @@
-"""Step 7c 창고 관리: 통계 갱신(ANALYZE), 표 크기 기록, 오래된 운영 기록 삭제. DAG warehouse_maintenance 가 부른다.
+"""창고 관리: 통계 갱신(ANALYZE), 표 크기 기록, 오래된 운영 기록 삭제. DAG warehouse_maintenance 가 부른다.
 
 - ANALYZE 는 소유자 권한 함수(ops.analyze_warehouse)로 한다. VACUUM 은 autovacuum 에 맡기고 n_dead_est 로 지켜본다 (D-110).
 - Bronze/Silver 파일 정리는 여기 없다: Airflow 는 그 폴더를 읽기 전용으로만 본다 (D-21, D-24).
@@ -53,7 +53,7 @@ def snapshot_table_stats(snapshot_date: Optional[date] = None, *, connect: Optio
     return n
 
 
-# Step 8 감시 표의 보관 기간(일). call_event 는 양이 많아 짧게(시간 단위 롤업 source_health 가 추이를 남긴다), 나머지는 retention_days.
+# 감시 표의 보관 기간(일). call_event 는 양이 많아 짧게(시간 단위 롤업 source_health 가 추이를 남긴다), 나머지는 retention_days.
 MONITOR_RETENTION = {"call_event": 30, "source_health": 90}
 
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""테스트 목록과 실행 결과를 손으로 세지 않고 만든다 (STEP 5, ADR-0018).
+"""테스트 목록과 실행 결과를 손으로 세지 않고 만든다 (ADR-0018).
 
   python scripts/test_inventory.py scan                    계층·필요 환경별 테스트 함수 수 (코드만 읽음, 환경과 무관)
   python scripts/test_inventory.py scan --json

@@ -1,4 +1,4 @@
-"""Bronze 파일 sink(`_spark_metadata` 포함) → Silver 스트림 → 검증까지 이어서 시험한다 (운영과 같은 폴더 모양).
+"""Bronze 파일 sink(`_spark_metadata` 포함) → Silver 스트림 → 검증까지 이어서 테스트한다 (운영과 같은 폴더 모양).
 
 Kafka 는 쓰지 않는다: 정답을 아는 Bronze 표를 파일 스트림으로 한 번 더 써서 Bronze 와 같은 sink 폴더를 만든다.
 """

@@ -1,6 +1,6 @@
-"""Step 12 (Azure 최소 증거 배포) 정적 시험 — Terraform·cloud-init·compose 덮어쓰기·배포 스크립트·CI 도구 (ADR-0014).
+"""(Azure 최소 증거 배포) 정적 테스트 — Terraform·cloud-init·compose 덮어쓰기·배포 스크립트·CI 도구 (ADR-0014).
 
-샌드박스와 CI 는 Azure 에 접근하지 못하므로 apply·배포·접속은 시험하지 않는다(런북에서 사용자가 실행하고 [미확인] 으로 둔다).
+CI 는 Azure 에 접근하지 못하므로 apply·배포·접속은 테스트하지 않는다(docs/runbooks/azure.md 로 사람이 실행한다).
 여기서는 '안전장치가 코드에 남아 있는가' 를 지킨다: SSH 는 내 IP 만, 비밀번호 로그인 없음, 포트는 터널로만, 비밀·상태 파일은 git 밖.
 Terraform 바이너리가 없어도 돌도록 정규식·yaml 로만 본다(문법은 CI 의 terraform 잡이 본다).
 """

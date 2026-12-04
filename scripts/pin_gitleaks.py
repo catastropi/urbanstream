@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""gitleaks 핀 파일(.github/gitleaks.pin)을 만든다. **사용자 Mac 에서 한 번** 실행한다 (인터넷 필요, 로그인·토큰 불필요).
+"""gitleaks 핀 파일(.github/gitleaks.pin)을 만든다. **Mac 에서 한 번** 실행한다 (인터넷 필요, 로그인·토큰 불필요).
 
   python scripts/pin_gitleaks.py                  최신 릴리스의 버전과 linux_x64 tarball 의 sha256 을 기록
   python scripts/pin_gitleaks.py --version 8.30.1  특정 버전

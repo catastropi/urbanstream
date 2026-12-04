@@ -1,6 +1,6 @@
 # dq (Data Quality)
 
-팩트·마트·운영 표의 품질 검사. 규칙은 `config/dq_rules.yaml`, 결과는 `ops.dq_result`. 결정 근거 `docs/adr/0010-step8-dq-monitoring.md` (D8-9, D8-10).
+팩트·마트·운영 표의 품질 검사. 규칙은 `config/dq_rules.yaml`, 결과는 `ops.dq_result`. 결정 근거 `docs/adr/0010-dq-monitoring.md` (D8-9, D8-10).
 
 - `rules.py` — 규칙 파일 읽기와 린터 (모르는 kind, 잘못된 표·열 이름, `block_mart` 남용을 막는다)
 - `checks.py` — 검사 12종: null_rate · range · flag_rate · future_time · hour_coverage · volume_drift · ref_integrity · mart_reliability · load_health · call_fail_rate · incident_link_rate · table_bloat

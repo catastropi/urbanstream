@@ -1,4 +1,4 @@
-"""Silver 시험 (Step 5). 정답을 아는 작은 Bronze 표를 실제 Spark 로 변환한다.
+"""Silver 테스트. 정답을 아는 작은 Bronze 표를 실제 Spark 로 변환한다.
 
 - 변환(`transform_*`)은 배치 DataFrame 으로, 중복 제거와 재시작은 파일 스트림(availableNow)으로 확인한다.
 - Bronze 표는 실제 샘플 응답을 `to_bronze_typed` 에 통과시켜 만든다 (스키마를 손으로 흉내 내지 않는다).

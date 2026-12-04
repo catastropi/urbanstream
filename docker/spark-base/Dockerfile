@@ -1,4 +1,4 @@
-# UrbanStream Spark 이미지 (Step 4). 공식 apache/spark 이미지 위에 "Kafka 커넥터 jar + 우리 코드"를 얹는다.
+# UrbanStream Spark 이미지. 공식 apache/spark 이미지 위에 "Kafka 커넥터 jar + 우리 코드"를 얹는다.
 # 결정 근거: docs/adr/0005-bronze-spark.md
 #
 # 빌드 컨텍스트는 프로젝트 루트다 (docker-compose.yml 의 spark-bronze.build). 루트의 .dockerignore 가 .env 와 data/ 를 제외한다.

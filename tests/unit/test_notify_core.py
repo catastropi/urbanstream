@@ -1,4 +1,4 @@
-"""Notifier 규칙 시험 (저장소·전송·시계 주입, DB·네트워크 없음)."""
+"""Notifier 규칙 테스트 (저장소·전송·시계 주입, DB·네트워크 없음)."""
 from datetime import datetime, timedelta, timezone
 
 

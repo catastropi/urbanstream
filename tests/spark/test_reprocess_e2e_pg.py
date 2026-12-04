@@ -1,5 +1,5 @@
-"""재처리 끝에서 끝 (STEP 1): Bronze sink → 스트리밍 Silver → 평소 Gold → 재처리 DAG 함수(process_reprocess_day) → Silver 게시 → Gold 범위 교체 → 마트 → DQ.
-설계안 5-3 의 P1(2회 동일, Gold) · P2(트랜잭션 실패 주입) · P3(정정 반영) · P8(끝에서 끝). GOLD_TEST_DSN 이 없으면 건너뛴다.
+"""재처리 끝에서 끝: Bronze sink → 스트리밍 Silver → 평소 Gold → 재처리 DAG 함수(process_reprocess_day) → Silver 게시 → Gold 범위 교체 → 마트 → DQ.
+ADR-0015 의 테스트 계획 P1(2회 동일, Gold) · P2(트랜잭션 실패 주입) · P3(정정 반영) · P8(끝에서 끝). GOLD_TEST_DSN 이 없으면 건너뛴다.
 
 운영에서는 Spark 단계가 gold-runner 에서 돌지만, 여기서는 같은 함수를 이 프로세스의 Spark 로 부른다(build·stage 인자). 나머지(게시, 적재, 검증,
 마트, 상태 기록)는 운영 코드 그대로다."""
@@ -90,7 +90,7 @@ def run_day(w, run_id, tables="all", **kw):
     def stage(d0, d1, sd):
         return G.run(spark, w["gold_cfg"](sd, d0, d1))
     return RP.process_reprocess_day(
-        D, tables=RP.parse_tables(tables), reason="시험: 규칙 변경", dag_id="reprocess", run_id=run_id, base=w["tmp"] / "gold_stage",
+        D, tables=RP.parse_tables(tables), reason="테스트: 규칙 변경", dag_id="reprocess", run_id=run_id, base=w["tmp"] / "gold_stage",
         connect=connect, build=build, stage=stage, load=functools.partial(J.run_load, connect=connect),
         verify=functools.partial(J.verify_counts, connect=connect), marts=functools.partial(RP.rebuild_marts, connect=connect), **kw)
 

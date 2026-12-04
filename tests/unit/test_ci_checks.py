@@ -1,4 +1,4 @@
-"""scripts/ci_checks.py — 추적 금지 파일·compose 더미 환경·이미지 검사 (Step 11)."""
+"""scripts/ci_checks.py — 추적 금지 파일·compose 더미 환경·이미지 검사."""
 import importlib.util
 import re
 import shutil

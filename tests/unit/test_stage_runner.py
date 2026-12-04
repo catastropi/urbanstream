@@ -1,6 +1,6 @@
 """Gold 스테이징 실행기(batch/stage_runner.py)와 Airflow 쪽 요청 함수(batch/jobs.request_stage).
 
-Spark 없이 시험한다. Spark 실행은 가짜 runner 가 manifest.json 을 쓰는 것으로 대신한다. 실제 Spark 실행은 tests/spark/test_jobs_e2e.py.
+Spark 없이 테스트한다. Spark 실행은 가짜 runner 가 manifest.json 을 쓰는 것으로 대신한다. 실제 Spark 실행은 tests/spark/test_jobs_e2e.py.
 """
 from __future__ import annotations
 
@@ -382,7 +382,7 @@ def test_wait_fails_fast_when_runner_heartbeat_stops(tmp_path):
     assert not list(req.glob("*.cancel")), "실행기가 다시 뜨면 이어서 처리하도록 취소를 남기지 않는다"
 
 
-# ------------------------------------------------------------------ STEP 1: kind (silver_rebuild / silver_publish)
+# ------------------------------------------------------------------ kind (silver_rebuild / silver_publish)
 
 def put_kind(base: Path, rid: str, kind: str, args: dict, stage_name: str, created: float, key: str = "k") -> Path:
     if created < 1e9:                                          # put_request 와 같이 '조금 전'의 상대 순서
@@ -568,7 +568,7 @@ def test_rebuild_timeout_matches_airflow_wait_and_gold_stage_keeps_1800(tmp_path
     assert _killed_after(tmp_path / "c", (rb2, "1__rb__try1"), {"GOLD_RUNNER_REBUILD_TIMEOUT_SEC": "600"}) <= 720
 
 
-# ------------------------------------------------------------------ STEP 2: kind=measure
+# ------------------------------------------------------------------ kind=measure
 
 def put_measure(base: Path, rid: str, args: dict, stage_dir: Path, created: float = 1.0) -> Path:
     req = R.requests_dir(base)
@@ -707,7 +707,7 @@ def test_measure_runs_niced_with_its_own_timeout(tmp_path):
     assert killed and "250초" in (R.requests_dir(tmp_path) / "measure-9.failed").read_text()
 
 
-# ------------------------------------------------------------------ STEP 3B: silver_verify 를 실행기에서
+# ------------------------------------------------------------------ silver_verify 를 실행기에서
 
 def _put_verify(base: Path, rid: str, args: dict) -> Path:
     req = R.requests_dir(base)

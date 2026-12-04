@@ -36,7 +36,7 @@ def test_visiting_every_page_in_a_minute_stays_under_burst_and_shares_cache():
 
 
 def test_time_windows_use_stable_cache_keys_within_a_bucket():
-    """from/to 가 초마다 달라지면 캐시가 한 번도 맞지 않는다 (floor_to 로 막은 결함의 회귀 시험)."""
+    """from/to 가 초마다 달라지면 캐시가 한 번도 맞지 않는다 (floor_to 로 막은 결함의 회귀 테스트)."""
     c, f, k = D.make_client()
     for fn in (incidents.load, bus.load, weather.load):
         fn(c, k.now())
@@ -69,7 +69,7 @@ def test_two_sessions_share_one_client_so_viewers_do_not_multiply_calls():
     assert len(f.calls) == 4
 
 
-# ---------------------------------------------------------------- Step 10 Mac 발견(D-176): 버스 route_id 필수
+# ---------------------------------------------------------------- Mac 발견(D-176): 버스 route_id 필수
 def test_every_view_loads_against_a_fake_api_that_validates_like_the_real_one():
     """가짜 API 가 OpenAPI 스냅샷의 필수 매개변수·범위·길이를 검사한다. 어떤 화면이든 load 가 422 를 맞으면 여기서 실패한다."""
     import dashboard.views.bus as bus

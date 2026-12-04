@@ -8,14 +8,14 @@
 요청 규약 (모두 <stage_base>/_requests/ 아래 파일)
   <id>.json        요청. Airflow 가 임시 이름으로 쓴 뒤 이름을 바꿔 원자적으로 만든다.
                    {"id", "key", "date_from", "date_to", "stage_dir", "created_at", "kind", "args"[, "files_since", "files_until"]}
-                   kind (STEP 1): gold_stage(기본값. kind 가 없는 예전 요청도 이것) / silver_rebuild(Spark) / silver_publish(Spark 없이 포인터 파일만).
+                   kind: gold_stage(기본값. kind 가 없는 예전 요청도 이것) / silver_rebuild(Spark) / silver_publish(Spark 없이 포인터 파일만).
                    args 는 kind 별 인자. silver_rebuild·silver_publish 의 결과는 stage_dir 의 rebuild_report.json·publish_report.json.
                    files_since/files_until 이 있으면 증분 gold_stage 다(gold_stage 머리말, D-278).
-                   kind=measure (STEP 2, docs/runbooks/measure.md): 성능 측정 전용. args.job 이 MEASURE_JOBS 중 하나이고, 쓰는 경로는 모두
+                   kind=measure (docs/runbooks/measure.md): 성능 측정 전용. args.job 이 MEASURE_JOBS 중 하나이고, 쓰는 경로는 모두
                    GOLD_MEASURE_ROOT(/data/measure) 아래, 읽는 경로는 그 아래이거나 운영 읽기 전용 루트(/data/bronze·silver·silver_rebuild)여야 한다.
                    stage_dir 도 /data/measure 아래다. 운영 포인터를 게시하지 않는다(silver_point 는 측정 폴더 안의 포인터만 바꾼다).
                    nice GOLD_RUNNER_MEASURE_NICE(기본 10), 시간 한도 GOLD_RUNNER_MEASURE_TIMEOUT_SEC(기본 1200초).
-                   kind=silver_verify (STEP 3B): silver_reconcile_daily 의 Bronze·Silver 대조(streaming/silver_verify.py). 예전에는 Airflow
+                   kind=silver_verify: silver_reconcile_daily 의 Bronze·Silver 대조(streaming/silver_verify.py). 예전에는 Airflow
                    scheduler 안에서 Spark 를 띄웠다(scheduler 안의 마지막 Spark). 읽기만 한다. args.lookback_days(기본 "1").
                    대조 실패(종료 코드 1)도 실행이 끝난 것이라 .done 이다(returncode 로 구별). 표별 줄은 .out 에 있다.
                    실행 중 컨테이너 cgroup 메모리(memory.current)를 poll 마다 읽어 최댓값을 .done 의 mem_max_bytes 에 남긴다.
@@ -36,7 +36,7 @@ Spark 는 새 프로세스 그룹으로 띄운다. 시간 초과·취소 때 그
 DB 접속 정보는 이 컨테이너에 없다. Spark 는 Parquet 만 만들고 적재는 Airflow 쪽 로더가 한다(ADR-0008 ⑤).
 
 실행:  python3 -m batch.stage_runner            (컨테이너 기본 명령)
-       python3 -m batch.stage_runner --once     (대기 중인 요청을 한 번 처리하고 끝낸다. 시험·수동 실행용)
+       python3 -m batch.stage_runner --once     (대기 중인 요청을 한 번 처리하고 끝낸다. 테스트·수동 실행용)
 """
 from __future__ import annotations
 
@@ -68,7 +68,7 @@ KILL_GRACE_SEC = 15.0
 KEEP_HOURS = 72.0
 KINDS = ("gold_stage", "silver_rebuild", "silver_publish", "measure", "silver_verify")
 VERIFY_OK_RC = (0, 1)                 # silver_verify: 0 = 모두 OK, 1 = 대조 실패(결과는 Airflow 가 DQ 표에 남긴다)
-# STEP 2 측정 (kind=measure). 값 = (Spark 로 돌리는가, 성공으로 보는 종료 코드)
+# 측정 (kind=measure). 값 = (Spark 로 돌리는가, 성공으로 보는 종료 코드)
 MEASURE_JOBS: dict[str, tuple[bool, tuple[int, ...]]] = {
     "silver_build": (True, (0,)),      # batch/silver_rebuild.py build: 입력 Bronze → 측정 폴더의 Silver 버전
     "silver_point": (False, (0,)),     # 측정 폴더 안의 포인터를 그 버전으로 (Spark 없음)
@@ -344,7 +344,7 @@ def run_one(r: Request, req_dir: Path, stage_base: Path, *, launcher: Callable[.
         timeout_sec = (_env_float(e, "GOLD_RUNNER_REBUILD_TIMEOUT_SEC", DEFAULT_REBUILD_TIMEOUT_SEC) if r.kind == "silver_rebuild"
                        else _env_float(e, "GOLD_RUNNER_MEASURE_TIMEOUT_SEC", DEFAULT_MEASURE_TIMEOUT_SEC) if r.kind == "measure"
                        else _env_float(e, "GOLD_RUNNER_TIMEOUT_SEC", DEFAULT_TIMEOUT_SEC))
-    if poll_sec is None:      # 측정은 메모리 표본을 촘촘히 뜬다 (설계안 5-1: 2초 간격 최댓값)
+    if poll_sec is None:      # 측정은 메모리 표본을 촘촘히 뜬다 (ADR-0016: 2초 간격 최댓값)
         poll_sec = (_env_float(e, "GOLD_RUNNER_MEASURE_POLL_SEC", 2.0) if r.kind == "measure"
                     else _env_float(e, "GOLD_RUNNER_POLL_SEC", DEFAULT_POLL_SEC))
     max_queue = _env_float(e, "GOLD_RUNNER_MAX_QUEUE_SEC", DEFAULT_MAX_QUEUE_SEC)

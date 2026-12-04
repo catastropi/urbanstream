@@ -5,7 +5,7 @@
 - 받는 날짜: KST 그제 이전, 한 번에 최대 31일, 하루씩 처리.
 - 수집·스트리밍(`spark-bronze`, `spark-silver`)은 켜 둔 채로 해도 된다. 스트리밍 폴더(`data/silver`)는 건드리지 않는다.
 - 평소 DAG(`gold_intraday`, `gold_daily`)는 그대로다. 재처리가 도는 동안 풀 `gold_io` 에서 차례를 기다린다.
-- 필요한 것: STEP 1 적용(마이그레이션 015, `data/silver_rebuild` 폴더, `gold-runner` 재생성). `GOLD_STAGE_MODE=runner`(기본값).
+- 필요한 것: 적용(마이그레이션 015, `data/silver_rebuild` 폴더, `gold-runner` 재생성). `GOLD_STAGE_MODE=runner`(기본값).
 
 ## 1. 실행
 
@@ -22,7 +22,7 @@ Airflow UI(http://127.0.0.1:8080) → `reprocess` → Trigger DAG w/ config. 처
 
 처음 해 볼 때는 하루, `scope=silver` 로 돌려 `row_counts` 의 `added`/`removed`/`changed` 를 본 뒤 `scope=gold` 로 같은 날을 이어 돌리면 안전하다.
 
-Mac(CPU 4개)에서는 하루씩 돌린다. `silver_incident_observation` 은 그날까지의 Bronze 폴더를 모두 읽으므로 다른 표와 나눠 돌리는 편이 부하가 적다. 11-10 실측: `silver_weather` 41초, `silver_traffic_speed` 46초, 나머지 세 표 함께 241초(DEFERRED D-269).
+Mac(CPU 4개)에서는 하루씩 돌린다. `silver_incident_observation` 은 그날까지의 Bronze 폴더를 모두 읽으므로 다른 표와 나눠 돌리는 편이 부하가 적다. 11-10 실측: `silver_weather` 41초, `silver_traffic_speed` 46초, 나머지 세 표 함께 241초(D-269).
 
 명령으로 실행할 때:
 

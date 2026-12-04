@@ -1,4 +1,4 @@
-"""감시 루프가 쓰는 SQL 모음. conn 은 autocommit psycopg 연결. now 를 인자로 받아 시험에서 시계를 고정할 수 있다."""
+"""감시 루프가 쓰는 SQL 모음. conn 은 autocommit psycopg 연결. now 를 인자로 받아 테스트에서 시계를 고정할 수 있다."""
 from __future__ import annotations
 
 import json

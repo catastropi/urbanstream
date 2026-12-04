@@ -27,7 +27,7 @@ def _window(ctx) -> tuple:
     default_args=DEFAULT_ARGS,
     on_failure_callback=jobs.on_failure,
     dagrun_timeout=pendulum.duration(hours=3),
-    tags=["mart", "bus", "step7b"],
+    tags=["mart", "bus"],
 )
 def bus_delay():
     @task(on_failure_callback=jobs.on_failure)

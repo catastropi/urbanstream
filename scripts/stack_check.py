@@ -5,7 +5,7 @@
 종료코드: 하나라도 FAIL 이면 1.
 
 Kafka 점검은 임시 토픽(stack-check-tmp)을 만들어 메시지 1개를 보내고 읽은 뒤 지운다.
-운영 토픽은 Step 3 에서 만든다. (auto create 가 꺼져 있으므로 점검용 토픽도 명시적으로 만든다)
+운영 토픽은 만든다. (auto create 가 꺼져 있으므로 점검용 토픽도 명시적으로 만든다)
 """
 from __future__ import annotations
 

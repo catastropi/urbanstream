@@ -4,4 +4,4 @@
 이 폴더는 패키지(`__init__.py`)로 만들지 않았다.
 
 - 인증키 마스킹: `collector/` 의 마스킹, `urbanstream.notify` 의 `_mask.py`, API 의 JSON 로그(`api/main.py`)가 각자 처리한다.
-- 공통화는 후속 과제로 `docs/DEFERRED.md` 에 둔다.
+- 공통화는 후속 과제로 `docs/limitations.md` 에 둔다.

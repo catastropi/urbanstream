@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CI: 바뀐 파일을 보고 '무거운 job 을 돌릴지' 정한다 (Step 11, ADR-0013 D11-1).
+"""CI: 바뀐 파일을 보고 '무거운 job 을 돌릴지' 정한다 (ADR-0013 D11-1).
 
   python scripts/ci_changes.py --base <sha> --head <sha>     결과를 GITHUB_OUTPUT 에 `api=true` 같은 줄로 쓴다(없으면 표준 출력)
 
@@ -17,7 +17,7 @@ from typing import Iterable, Optional
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# 이 접두사/파일 중 하나라도 바뀌면 그 group 은 true. 워크플로·CI 스크립트가 바뀌면 전부 true (CI 자신의 변경은 항상 시험한다).
+# 이 접두사/파일 중 하나라도 바뀌면 그 group 은 true. 워크플로·CI 스크립트가 바뀌면 전부 true (CI 자신의 변경은 항상 테스트한다).
 ALWAYS_ALL = (".github/", "scripts/ci_", "scripts/pin_", "ruff.toml", ".gitleaks.toml", "pytest.ini", "tests/support/", "scripts/mutation_ci.py")
 GROUPS: dict[str, tuple[str, ...]] = {
     "api": ("api/", "sql/", "tests/api/", "requirements-api.txt", "scripts/mutation_api.py", "scripts/export_openapi.py", "tests/contract/"),
@@ -25,7 +25,7 @@ GROUPS: dict[str, tuple[str, ...]] = {
     "docker": ("docker/api/", "docker/dashboard/", "docker/collector/", "api/", "dashboard/", "collector/",
                "requirements-api.txt", "requirements-dashboard.txt", "requirements-collector.txt", ".dockerignore"),
     "infra": ("infra/", ".github/terraform.pin"),
-    # STEP 5: 데이터 로직 뮤테이션(scripts/mutation_data.py)이 망가뜨리는 코드와 그것을 잡는 테스트
+    # 데이터 로직 뮤테이션(scripts/mutation_data.py)이 망가뜨리는 코드와 그것을 잡는 테스트
     "data": ("batch/", "streaming/", "src/urbanstream/dq/", "sql/", "config/dq_rules.yaml", "scripts/mutation_data.py",
              "tests/integration/", "tests/unit/test_silver_pointer.py", "tests/unit/test_incremental.py", "tests/unit/test_job_lock.py"),
 }

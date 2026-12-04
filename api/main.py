@@ -25,8 +25,8 @@ _RID = re.compile(r"^[A-Za-z0-9._-]{8,64}$")
 
 TAGS = [
     {"name": "system", "description": "상태 확인(인증 불필요)"},
-    {"name": "pipeline", "description": "파이프라인·데이터 품질 운영 상태 (Step 8 ops 뷰)"},
-    {"name": "traffic", "description": "도로 속도·혼잡 (Step 6/7 마트)"},
+    {"name": "pipeline", "description": "파이프라인·데이터 품질 운영 상태"},
+    {"name": "traffic", "description": "도로 속도·혼잡 (마트)"},
     {"name": "incidents", "description": "돌발 상황과 속도 영향"},
     {"name": "bus", "description": "버스 도착 예측 변동·구간 통과 시간"},
     {"name": "weather", "description": "날씨와 도로 속도"},

@@ -36,14 +36,14 @@ def test_adds_missing_keys_generates_secrets_and_keeps_other_lines_untouched():
     for k in ("AIRFLOW_DB_PASSWORD", "GOLD_LOADER_PASSWORD", "AIRFLOW_ADMIN_PASSWORD"):
         assert re.fullmatch(r"[0-9a-f]{32}", values[k]), k
     assert len(values["AIRFLOW_JWT_SECRET"]) >= 32
-    # Step 9: API 비밀 — 로그인 비밀번호는 다른 비밀번호와 달라야 하고, 키는 24자 이상이며 목록 구분자(쉼표)가 없다
+    # API 비밀 — 로그인 비밀번호는 다른 비밀번호와 달라야 하고, 키는 24자 이상이며 목록 구분자(쉼표)가 없다
     assert re.fullmatch(r"[0-9a-f]{32}", values["API_DB_PASSWORD"]) and values["API_PORT"] == "8010"
-    api_keys = values["API_KEYS"].split(",")      # 일반 키 + (Step 10) 대시보드 키가 목록 끝에 붙는다
+    api_keys = values["API_KEYS"].split(",")      # 일반 키 + 대시보드 키가 목록 끝에 붙는다
     assert all(len(k) >= 24 for k in api_keys) and api_keys[0] != values["DASHBOARD_API_KEY"]
     assert len({values[k] for k in ("POSTGRES_PASSWORD", "AIRFLOW_DB_PASSWORD", "GOLD_LOADER_PASSWORD", "AIRFLOW_ADMIN_PASSWORD", "API_DB_PASSWORD")}) == 5
     assert len({values[k] for k in ("POSTGRES_PASSWORD", "AIRFLOW_DB_PASSWORD", "GOLD_LOADER_PASSWORD", "AIRFLOW_ADMIN_PASSWORD")}) == 4  # 서로 달라야 한다
     assert values["POSTGRES_PORT"] == "5433" and values["COMPOSE_PROFILES"] == "core"
-    # Step 10: 대시보드 전용 키 — 24자 이상, 다른 API 키와 다르고, API_KEYS 목록에 들어 있어야 API 에서 통한다
+    # 대시보드 전용 키 — 24자 이상, 다른 API 키와 다르고, API_KEYS 목록에 들어 있어야 API 에서 통한다
     assert len(values["DASHBOARD_API_KEY"]) >= 24 and values["DASHBOARD_PORT"] == "8501"
     assert [k for k in values["API_KEYS"].split(",")][-1] == values["DASHBOARD_API_KEY"] and len(values["API_KEYS"].split(",")) == 2
 
@@ -80,7 +80,7 @@ def test_missing_env_file_gives_clear_message(tmp_path, capsys):
     assert "cp .env.example .env" in capsys.readouterr().out
 
 
-# ------------------------------------------------------------------ Step 10: 대시보드 키 (추가 전용 예외)
+# ------------------------------------------------------------------ 대시보드 키 (추가 전용 예외)
 def _env_values(text):
     return dict(line.split("=", 1) for line in text.splitlines() if "=" in line and not line.startswith("#"))
 

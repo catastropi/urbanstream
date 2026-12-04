@@ -1,4 +1,4 @@
-"""scripts/test_inventory.py: 테스트 수를 코드에서 세고, 문서의 자동 생성 칸과 대조하고, junit 결과를 계층별로 요약한다 (STEP 5)."""
+"""scripts/test_inventory.py: 테스트 수를 코드에서 세고, 문서의 자동 생성 칸과 대조하고, junit 결과를 계층별로 요약한다."""
 from __future__ import annotations
 
 import subprocess

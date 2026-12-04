@@ -1,8 +1,8 @@
-"""R4 생산자 쪽, 실제 브로커 (STEP 3B, 설계안 7-3. 단위판은 tests/unit/test_publisher_outage.py): Kafka 브로커가 잠깐 죽었을 때 수집기 발행기(collector/publisher.KafkaPublisher)가
+"""R4 생산자 쪽, 실제 브로커 (ADR-0017. 단위판은 tests/unit/test_publisher_outage.py): Kafka 브로커가 잠깐 죽었을 때 수집기 발행기(collector/publisher.KafkaPublisher)가
 (1) 짧은 정전(message.timeout.ms 안)이면 쌓아 두었다가 모두 한 번씩 전달하고, (2) 긴 정전이면 조용히 버리지 않고 실패를 센다
 (collector/runner.py 가 그 수를 감사 기록의 delivery_errors 와 오류 로그로 남기고, 원본은 raw 에 있어 재처리할 수 있다).
 
-시험 전용 브로커가 필요하다: URBANSTREAM_TEST_KAFKA_HOME (tests/spark/kafka_broker.py). 없으면 건너뛴다.
+테스트 전용 브로커가 필요하다: URBANSTREAM_TEST_KAFKA_HOME (tests/spark/kafka_broker.py). 없으면 건너뛴다.
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 if not os.environ.get("URBANSTREAM_TEST_KAFKA_HOME"):
-    pytest.skip("URBANSTREAM_TEST_KAFKA_HOME(시험 전용 Kafka 배포판)이 없다", allow_module_level=True)
+    pytest.skip("URBANSTREAM_TEST_KAFKA_HOME(테스트 전용 Kafka 배포판)이 없다", allow_module_level=True)
 ck = pytest.importorskip("confluent_kafka")
 sys.path.insert(0, str(ROOT / "tests" / "spark"))
 from kafka_broker import Broker  # noqa: E402

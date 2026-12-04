@@ -1,4 +1,4 @@
-"""Silver 재처리 버전과 날짜별 포인터 (STEP 1, docs/adr/0015-reprocess.md). pyspark 를 가져오지 않는다.
+"""Silver 재처리 버전과 날짜별 포인터 (docs/adr/0015-reprocess.md). pyspark 를 가져오지 않는다.
 
 폴더 모양
   <rebuild_root>/<표>/<버전>/<파티션열>=D/part-*.parquet   재처리 결과 (일반 배치 쓰기, _spark_metadata 없음)

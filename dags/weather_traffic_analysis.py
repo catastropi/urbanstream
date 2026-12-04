@@ -26,7 +26,7 @@ def _window(ctx) -> tuple:
     default_args=DEFAULT_ARGS,
     on_failure_callback=jobs.on_failure,
     dagrun_timeout=pendulum.duration(hours=2),
-    tags=["mart", "weather", "step7c"],
+    tags=["mart", "weather"],
 )
 def weather_traffic_analysis():
     @task(on_failure_callback=jobs.on_failure)

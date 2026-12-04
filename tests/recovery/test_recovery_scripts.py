@@ -1,4 +1,4 @@
-"""복구 훈련 스크립트의 정적 점검(실제 고장 내기는 사람이 Mac 에서 한다: docs/runbooks/step8-recovery.md)."""
+"""복구 훈련 스크립트의 정적 점검(실제 고장 내기는 사람이 Mac 에서 한다: docs/runbooks/alerts-and-dq.md)."""
 import subprocess
 from pathlib import Path
 

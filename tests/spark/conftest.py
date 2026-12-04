@@ -27,7 +27,7 @@ def spark(tmp_path_factory):
         .config("spark.ui.enabled", "false")
         .config("spark.sql.warehouse.dir", str(tmp_path_factory.mktemp("warehouse")))
     )
-    # 컨테이너 밖에서 Kafka 시험을 돌릴 때만: Kafka 커넥터를 내려받는다 (운영 이미지는 jar 가 이미 들어 있다. STEP 3B)
+    # 컨테이너 밖에서 Kafka 테스트를 돌릴 때만: Kafka 커넥터를 내려받는다 (운영 이미지는 jar 가 이미 들어 있다. )
     # 예) URBANSTREAM_TEST_SPARK_PACKAGES=org.apache.spark:spark-sql-kafka-0-10_2.13:4.1.3
     if os.environ.get("URBANSTREAM_TEST_SPARK_PACKAGES"):
         b = b.config("spark.jars.packages", os.environ["URBANSTREAM_TEST_SPARK_PACKAGES"])
@@ -39,13 +39,13 @@ def spark(tmp_path_factory):
 
 @pytest.fixture(scope="session")
 def kafka_bootstrap(tmp_path_factory):
-    """실제 Kafka. URBANSTREAM_TEST_KAFKA_BOOTSTRAP 이 있으면 그것(예: 운영 이미지 안에서 kafka:19092, 시험 토픽만 쓴다),
-    없고 URBANSTREAM_TEST_KAFKA_HOME 이 있으면 시험 전용 브로커를 띄운다. 둘 다 없으면 건너뛴다 (STEP 3B)."""
+    """실제 Kafka. URBANSTREAM_TEST_KAFKA_BOOTSTRAP 이 있으면 그것(예: 운영 이미지 안에서 kafka:19092, 테스트 토픽만 쓴다),
+    없고 URBANSTREAM_TEST_KAFKA_HOME 이 있으면 테스트 전용 브로커를 띄운다. 둘 다 없으면 건너뛴다."""
     if os.environ.get("URBANSTREAM_TEST_KAFKA_BOOTSTRAP"):
         yield os.environ["URBANSTREAM_TEST_KAFKA_BOOTSTRAP"]
         return
     if not os.environ.get("URBANSTREAM_TEST_KAFKA_HOME"):
-        pytest.skip("URBANSTREAM_TEST_KAFKA_BOOTSTRAP·URBANSTREAM_TEST_KAFKA_HOME 이 없다 (실제 Kafka 가 필요한 시험)")
+        pytest.skip("URBANSTREAM_TEST_KAFKA_BOOTSTRAP·URBANSTREAM_TEST_KAFKA_HOME 이 없다 (실제 Kafka 가 필요한 테스트)")
     pytest.importorskip("confluent_kafka")
     from kafka_broker import Broker
     b = Broker(tmp_path_factory.mktemp("kafka")).start()

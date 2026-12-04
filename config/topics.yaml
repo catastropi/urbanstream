@@ -1,5 +1,5 @@
 # Kafka 토픽 정의. 이름·파티션·보관 기간을 한곳에서 관리한다 (결정 근거: docs/adr/0004-collector-topics.md).
-# Blueprint H절 원문이 없어서 이름은 이 저장소에서 정한 제안이다. 이름을 바꿀 때는 이 파일과 sources.yaml 만 고치면 된다.
+# 이름은 이 저장소에서 정했다. 이름을 바꿀 때는 이 파일과 sources.yaml 만 고치면 된다.
 #
 # 메시지: key = 소스별 파티션 키(코드: collector/runner.py 의 KEY_FUNCS), value = envelope+payload JSON(UTF-8),
 #         Kafka 메시지 timestamp = event_time (event-time 중심 원칙).

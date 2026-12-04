@@ -1,7 +1,7 @@
-"""e2e: 진짜 uvicorn API ↔ 진짜 Postgres ↔ 대시보드 클라이언트 ↔ Tableau 내보내기 (Step 11, ADR-0013 D11-6).
+"""e2e: 진짜 uvicorn API ↔ 진짜 Postgres ↔ 대시보드 클라이언트 ↔ Tableau 내보내기 (ADR-0013 D11-6).
 
-왜 만들었나: Step 10 에서 대시보드의 '가짜 API' 가 너그러워서 버스 엔드포인트의 필수 매개변수(route_id) 누락이 Mac 에서야 HTTP 422 로 드러났다(D-176).
-가짜를 엄격하게 고쳤지만, 같은 종류의 어긋남을 CI 가 먼저 잡도록 '진짜 서버' 에 대한 시험을 하나 둔다.
+왜 만들었나: 대시보드의 '가짜 API' 가 너그러워서 버스 엔드포인트의 필수 매개변수(route_id) 누락이 Mac 에서야 HTTP 422 로 드러났다(D-176).
+가짜를 엄격하게 고쳤지만, 같은 종류의 어긋남을 CI 가 먼저 잡도록 '진짜 서버' 에 대한 테스트를 하나 둔다.
 
 무엇을 확인하나
 1. dashboard/contract.py 의 엔드포인트 21개를 대시보드 클라이언트로 전부 불러 오류 없이 답을 받는다(HTTP 4xx/5xx·검증 오류 없음).
@@ -9,8 +9,8 @@
 3. scripts/export_tableau.py 의 collect→write_all 이 진짜 API 로 끝까지 돌고 CSV 5개 + manifest 가 나온다.
 4. 틀린 키는 401 → 클라이언트가 인증 오류로 구분한다(키를 오류 문구에 싣지 않는다).
 
-안 하는 것: Kafka·Spark·Collector 구간(이미지 빌드가 무거워 CI 에 두지 않는다 — DEFERRED).
-요구: GOLD_TEST_DSN(테스트 전용 DB. 이 시험은 dim/fact/mart/ops 스키마를 지운다), fastapi·uvicorn·requests·psycopg.
+안 하는 것: Kafka·Spark·Collector 구간(이미지 빌드가 무거워 CI 에 두지 않는다 — docs/limitations.md D-186).
+요구: GOLD_TEST_DSN(테스트 전용 DB. 이 테스트는 dim/fact/mart/ops 스키마를 지운다), fastapi·uvicorn·requests·psycopg.
 """
 from __future__ import annotations
 

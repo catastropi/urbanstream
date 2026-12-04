@@ -1,4 +1,4 @@
-"""scripts/recover.py 의 판단 로직을 가짜 docker 로 시험한다 (R6 Docker 무응답, R7 좀비·init, R8 시계, resume 순서, bronze --apply).
+"""scripts/recover.py 의 판단 로직을 가짜 docker 로 테스트한다 (R6 Docker 무응답, R7 좀비·init, R8 시계, resume 순서, bronze --apply).
 실제 Docker Desktop·Mac 은 재현하지 않는다. 실제 동작은 docs/recovery-drills.md 의 훈련 기록으로 남긴다."""
 from __future__ import annotations
 
@@ -213,7 +213,7 @@ def test_bronze_failed_verification_prints_how_to_undo_but_does_not_undo(tmp_pat
 
 
 def test_host_tools_never_depend_on_launchd():
-    """R11: launchd 가 주기 실행을 하지 않았다(D-290). STEP 3B 호스트 도구는 launchctl 을 부르지 않는다."""
+    """R11: launchd 가 주기 실행을 하지 않았다(D-290). 호스트 도구는 launchctl 을 부르지 않는다."""
     for name in ("recover.py", "host_watch.py", "drill.py", "hostlib.py"):
         text = (H.ROOT / "scripts" / name).read_text(encoding="utf-8")
         assert "launchctl" not in text and "LaunchAgents" not in text, name

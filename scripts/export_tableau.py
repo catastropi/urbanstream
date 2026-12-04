@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Tableau 용 CSV 추출 (Step 10, D10-8). FastAPI(X-API-Key) 만 읽고, 파일을 tableau/export/ 에 쓴다.
+"""Tableau 용 CSV 추출 (D10-8). FastAPI(X-API-Key) 만 읽고, 파일을 tableau/export/ 에 쓴다.
 
 하는 일 / 안 하는 일
 - 읽기만 한다: 데이터 입구는 대시보드와 같은 FastAPI 하나다. DB 에 직접 붙지 않는다.
-- 집계 값만 낸다: 차량번호·차량 ID·운영 지표(DQ·알림·소스 상태)는 내지 않는다(고정 열 목록 + 시험이 막는다).
+- 집계 값만 낸다: 차량번호·차량 ID·운영 지표(DQ·알림·소스 상태)는 내지 않는다(고정 열 목록 + 테스트가 막는다).
 - **게시(업로드)는 하지 않는다.** Tableau Public 에 올리면 누구나 볼 수 있다. 라이선스·약관·공개 범위는 사용자가 직접 확인한 뒤
   사용자가 직접 올린다 (manifest.json 의 publish_checklist 참고). 이 스크립트는 네트워크로 어디에도 보내지 않는다(127.0.0.1 API 만 호출).
 - 키는 .env 의 DASHBOARD_API_KEY 에서 읽는다. 화면·로그·manifest 에 값을 쓰지 않는다.
@@ -39,11 +39,11 @@ from dashboard.shape import ACC_TYPE  # noqa: E402
 from dashboard.timefmt import day_type_guess, floor_to, parse_utc, to_kst, utc_z  # noqa: E402
 
 MAX_DAYS = 28
-CHUNK_DAYS = 7           # API 는 한 번에 최대 7일 (HANDOFF 7-10)
+CHUNK_DAYS = 7           # API 는 한 번에 최대 7일 (ADR-0011)
 MAX_PAGES = 60           # 링크·창당 쪽수 상한(쪽당 1,000행). 넘으면 불완전로 표시한다
 DEFAULT_OUT = ROOT / "tableau" / "export"
 
-# 이 열 이름은 어떤 CSV 에도 들어가면 안 된다 (시험이 모든 데이터셋의 열을 검사한다)
+# 이 열 이름은 어떤 CSV 에도 들어가면 안 된다 (테스트가 모든 데이터셋의 열을 검사한다)
 FORBIDDEN_COLUMNS = frozenset({"veh_id", "plain_no", "vehicle_id", "plate", "stop_flag", "last_stop_id", "next_stop_id",
                                "dedup_key", "alert_id", "rule_id", "reason"})
 

@@ -1,4 +1,4 @@
-"""Step 8a: Monitor.tick 을 실제 Postgres + 가짜 Kafka + 고정 시계로 돌려 본다 (알림 전송은 가짜)."""
+"""Monitor.tick 을 실제 Postgres + 가짜 Kafka + 고정 시계로 돌려 본다 (알림 전송은 가짜)."""
 from __future__ import annotations
 
 import dataclasses

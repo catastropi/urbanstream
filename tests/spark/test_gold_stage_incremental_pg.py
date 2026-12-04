@@ -124,7 +124,7 @@ def test_files_are_chosen_by_modification_time(tmp_path):
 
 
 def test_incremental_reads_pointer_days_from_the_published_version(tmp_path, monkeypatch):
-    """STEP 1 포인터가 있는 날짜는 스트리밍 루트가 아니라 게시된 버전 폴더에서 새 파일을 고른다 (한 날짜는 한쪽에서만)."""
+    """포인터가 있는 날짜는 스트리밍 루트가 아니라 게시된 버전 폴더에서 새 파일을 고른다 (한 날짜는 한쪽에서만)."""
     from streaming.silver_pointer import version_dir
     seen = []
     monkeypatch.setattr(G, "read_new_files", lambda spark, root, part, days, cfg: seen.append((root, list(days))) or None)

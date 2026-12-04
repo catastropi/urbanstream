@@ -4350,11 +4350,11 @@
       "name": "system"
     },
     {
-      "description": "파이프라인·데이터 품질 운영 상태 (Step 8 ops 뷰)",
+      "description": "파이프라인·데이터 품질 운영 상태",
       "name": "pipeline"
     },
     {
-      "description": "도로 속도·혼잡 (Step 6/7 마트)",
+      "description": "도로 속도·혼잡 (마트)",
       "name": "traffic"
     },
     {

@@ -75,7 +75,7 @@ def test_payload_fields_round_trip(case):
 
 def test_ingested_at_is_filled_by_bronze(case):
     source, records, rows = case
-    assert all(r.envelope.ingested_at is None for r in records)   # 수집기는 비워 둔다 (HANDOFF 7-4)
+    assert all(r.envelope.ingested_at is None for r in records)   # 수집기는 비워 둔다
     assert all(row["ingested_at"] is not None for row in rows)
 
 

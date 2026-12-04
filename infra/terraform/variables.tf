@@ -15,13 +15,13 @@ variable "ssh_public_key_path" {
 }
 
 variable "location" {
-  description = "리전. Korea Central 에 Standard_B*_v2 가 있고 이 구독에 제한이 없음을 확인했다(D-225)."
+  description = "리전. Korea Central 에 Standard_B*_v2 가 있고 이 구독에 제한이 없음을 확인했다(2026-11)."
   type        = string
   default     = "koreacentral"
 }
 
 variable "vm_size" {
-  description = "VM 크기. 서빙 계층 실측 합계가 약 0.4 GiB 라 2 vCPU/8 GiB 로 시작한다. 모자라면 Standard_B4s_v2 (리전 vCPU 한도 6 이내, D-228)."
+  description = "VM 크기. 서빙 계층 실측 합계가 약 0.4 GiB 라 2 vCPU/8 GiB 로 시작한다. 모자라면 Standard_B4s_v2 (리전 vCPU 한도 6 이내)."
   type        = string
   default     = "Standard_B2s_v2"
 }
@@ -35,7 +35,7 @@ variable "admin_username" {
 variable "name_prefix" {
   description = "리소스 이름 접두사. 리소스 그룹은 <접두사>-rg 이고, 이 그룹 안의 것만 만들고 지운다(Olist 리소스는 건드리지 않는다)."
   type        = string
-  default     = "urbanstream-step12"
+  default     = "urbanstream-azure"
 }
 
 variable "os_disk_gb" {

@@ -1,4 +1,4 @@
-"""verify_bronze 의 중복/유실 계산 (pyspark 가 필요한 부분은 import 하지 않도록 계산만 따로 시험)."""
+"""verify_bronze 의 중복/유실 계산 (pyspark 가 필요한 부분은 import 하지 않도록 계산만 따로 테스트)."""
 import pytest
 
 pytest.importorskip("pyspark", reason="verify_bronze 는 pyspark 를 import 한다 — scripts/spark_test.sh 에서 실행")

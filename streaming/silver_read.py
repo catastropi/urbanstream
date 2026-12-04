@@ -1,4 +1,4 @@
-"""Silver 읽기 (STEP 1). 스트리밍 루트(data/silver)와 재처리 버전(data/silver_rebuild)을 날짜 단위로 골라 한 DataFrame 으로 만든다.
+"""Silver 읽기. 스트리밍 루트(data/silver)와 재처리 버전(data/silver_rebuild)을 날짜 단위로 골라 한 DataFrame 으로 만든다.
 
 날짜 D 에 포인터가 있으면 그 버전의 D 폴더만, 없으면 스트리밍 루트의 D 를 본다. 한 날짜는 정확히 한쪽에서만 온다(합치지 않는다).
 포인터가 하나도 없으면 예전과 똑같이 스트리밍 루트만 읽는다(`read_bronze(silver_root/표)` 와 같은 결과).

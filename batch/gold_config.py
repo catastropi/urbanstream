@@ -12,7 +12,7 @@ class GoldConfig:
     silver_root: str = "/data/silver"
     bronze_root: str = "/data/bronze"
     stage_root: str = "/data/gold_stage"
-    rebuild_root: Optional[str] = "/data/silver_rebuild"   # 재처리 버전·포인터 (STEP 1). 폴더가 없으면 스트리밍 Silver 만 읽는다
+    rebuild_root: Optional[str] = "/data/silver_rebuild"   # 재처리 버전·포인터. 폴더가 없으면 스트리밍 Silver 만 읽는다
     date_from: Optional[date] = None      # KST 날짜, 양 끝 포함. None 이면 제한 없음
     date_to: Optional[date] = None
     episode_lookback_days: int = 1        # 돌발 수명·audit 을 시작일보다 며칠 앞부터 읽을지 (gold_stage 머리말)

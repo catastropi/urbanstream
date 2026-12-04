@@ -6,7 +6,7 @@
 대조: 체크포인트만 지우는 옛 방법은 새 batch 가 sink 기록에 막혀 쓰이지 않는다(조용한 유실)는 것도 같은 Kafka 로 보인다.
 
 실행 조건: Spark Kafka 커넥터와 실제 Kafka. URBANSTREAM_TEST_KAFKA_BOOTSTRAP(예: kafka:19092) 이 있으면 그 브로커를,
-없고 URBANSTREAM_TEST_KAFKA_HOME 이 있으면 시험 전용 브로커를 띄워 쓴다 (conftest.kafka_bootstrap, STEP 3B).
+없고 URBANSTREAM_TEST_KAFKA_HOME 이 있으면 테스트 전용 브로커를 띄워 쓴다 (conftest.kafka_bootstrap).
 토픽을 새로 만들고 지운다. 운영 Kafka 의 토픽은 건드리지 않는다(이름이 test.recover. 로 시작하는 토픽만 쓴다).
 """
 from __future__ import annotations
@@ -156,7 +156,7 @@ def test_moving_only_the_checkpoint_silently_drops_new_batches(spark, tmp_path, 
 
 
 def test_recover_cli_status_preview_apply_on_a_real_checkpoint(spark, tmp_path, topic, capsys):
-    """R1 (STEP 3B): 명령 단위. status 가 '지워진 구간' 을 찾고(rc 1), 미리보기는 아무것도 바꾸지 않고,
+    """R1: 명령 단위. status 가 '지워진 구간' 을 찾고(rc 1), 미리보기는 아무것도 바꾸지 않고,
     --apply 가 고친 뒤 status 가 정상(rc 0)이 되고, 재시작한 Bronze 가 이어서 쓴다. recover.py bronze 가 부르는 것과 같은 명령이다."""
     from streaming.bronze import BronzeConfig, BronzeTable
     name, admin, ck = topic

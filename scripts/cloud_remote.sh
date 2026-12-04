@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# VM 안에서 실행한다 (scripts/cloud.sh up 이 ssh 로 부른다). Mac 에서 직접 실행하지 않는다.  Step 12, ADR-0014
+# VM 안에서 실행한다 (scripts/cloud.sh up 이 ssh 로 부른다). Mac 에서 직접 실행하지 않는다. ADR-0014
 #   scripts/cloud_remote.sh <스냅샷.sql.gz>
-# 순서: .env 만들기(init-env) → postgres → 빈 DB 에 마이그레이션 001~014(D-202) → api_service 로그인 → 스냅샷 복원 → api·dashboard → 확인.
+# 순서: .env 만들기(init-env) → postgres → 빈 DB 에 마이그레이션 전체 → api_service 로그인 → 스냅샷 복원 → api·dashboard → 확인.
 # - 비밀은 .env(VM, 권한 600)에만 만든다. 이 스크립트는 비밀 값을 출력하지 않고 set -x 를 쓰지 않는다.
 # - 호스트 Python 의존(D-207)은 일회성 컨테이너(api 이미지: psycopg 포함)로 푼다.
 set -euo pipefail

@@ -1,10 +1,10 @@
-"""대시보드(Step 10) 변이 시험: 코드를 일부러 망가뜨려서 테스트가 잡는지 본다 (HANDOFF 검증 습관 ②).
+"""대시보드 뮤테이션 테스트: 코드를 일부러 망가뜨려서 테스트가 잡는지 본다 (코드를 고친 뒤 테스트가 잡는지 확인하는 습관).
 
 임시 폴더에 복사본을 만들어 한 번에 하나씩 바꾸고, 지정한 테스트가 '실패'해야 통과로 센다. 원본은 건드리지 않는다.
-Postgres·Docker 가 필요 없다(대시보드는 가짜 API 로 시험한다).
+Postgres·Docker 가 필요 없다(대시보드는 가짜 API 로 테스트한다).
 실행:  python scripts/mutation_dashboard.py            (venv 에 requirements-dashboard.txt + requirements-dev.txt 설치 필요)
        python scripts/mutation_dashboard.py --only 3,7  (번호 지정)
-종료 코드: 못 잡은 변이·원문 불일치가 있으면 1.
+종료 코드: 못 잡은 뮤테이션·원문 불일치가 있으면 1.
 """
 from __future__ import annotations
 
@@ -82,7 +82,7 @@ def run_one(i: int, m, tmp_root: Path) -> str:
     text = f.read_text(encoding="utf-8")
     if text.count(old) != 1:
         shutil.rmtree(work, ignore_errors=True)
-        return f"오류: 원문이 {text.count(old)}번 나옴 — 변이 정의를 고쳐야 함"
+        return f"오류: 원문이 {text.count(old)}번 나옴 — 뮤테이션 정의를 고쳐야 함"
     f.write_text(text.replace(old, new), encoding="utf-8")
     r = subprocess.run([sys.executable, "-I", "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", *args], cwd=work,
                        capture_output=True, text=True, env=os.environ.copy())

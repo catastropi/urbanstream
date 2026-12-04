@@ -1,4 +1,4 @@
-"""Step 8c: 로버스트 z 이상 탐지를 실제 Postgres 에서 확인한다 (기준선 칸 없음·IQR=0·잠정 기준선·표본 부족·재실행·권한)."""
+"""로버스트 z 이상 탐지를 실제 Postgres 에서 확인한다 (기준선 칸 없음·IQR=0·잠정 기준선·표본 부족·재실행·권한)."""
 from __future__ import annotations
 
 from datetime import date, datetime, timedelta, timezone

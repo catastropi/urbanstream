@@ -1,4 +1,4 @@
-"""파이프라인·DQ 운영 상태. Step 8 의 ops.v_* 뷰만 읽는다(원본 ops 표 금지)."""
+"""파이프라인·DQ 운영 상태. ops.v_* 뷰만 읽는다(원본 ops 표 금지)."""
 from __future__ import annotations
 
 from typing import List, Literal, Optional

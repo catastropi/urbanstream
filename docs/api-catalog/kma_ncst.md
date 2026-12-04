@@ -7,7 +7,7 @@
 | 항목 | 내용 | 근거 |
 |---|---|---|
 | 공식명 | 기상청_단기예보 조회서비스 (data.go.kr) — 오퍼레이션 `getUltraSrtNcst` | 승인 목록 |
-| 쓰이는 문제 | D 기상-교통 결합 (상관과 인과를 구분) | Blueprint |
+| 쓰이는 문제 | D 기상-교통 결합 (상관과 인과를 구분) | 처음 설계 |
 | 인증 | `DATA_GO_KR_KEY` | 호출 성공 |
 | 호출 | `http://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getUltraSrtNcst` + `serviceKey, pageNo, numOfRows, dataType=JSON, base_date, base_time, nx, ny` | 2026-10-28 15:09 PASS |
 | 응답 형식 | JSON (`response.header` / `response.body.items.item[]`) | 관측 |

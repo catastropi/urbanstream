@@ -1,9 +1,9 @@
-"""CI·도구(Step 11) 변이 시험: 안전장치를 일부러 망가뜨려서 시험이 잡는지 본다 (HANDOFF 검증 습관 ②).
+"""CI·도구 뮤테이션 테스트: 안전장치를 일부러 망가뜨려서 테스트가 잡는지 본다 (코드를 고친 뒤 테스트가 잡는지 확인하는 습관).
 
 임시 폴더에 복사본을 만들어 한 번에 하나씩 바꾸고, 지정한 테스트가 '실패'해야 통과로 센다. 원본은 건드리지 않는다.
-대부분 Postgres·Docker·네트워크가 필요 없다. e2e 변이 1건만 GOLD_TEST_DSN 이 있어야 하고, 없으면 '건너뜀' 으로 세고 실패로 치지 않는다.
+대부분 Postgres·Docker·네트워크가 필요 없다. e2e 뮤테이션 1건만 GOLD_TEST_DSN 이 있어야 하고, 없으면 '건너뜀' 으로 세고 실패로 치지 않는다.
 실행:  python scripts/mutation_ci.py            python scripts/mutation_ci.py --only 3,7
-종료 코드: 못 잡은 변이·원문 불일치가 있으면 1.
+종료 코드: 못 잡은 뮤테이션·원문 불일치가 있으면 1.
 """
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ MUTATIONS = [
     ("ci: ci-ok 집계 조건 if: always() 제거", CI, "    if: always()\n    needs: [changes,", "    needs: [changes,", [WFT], False),
     ("ci: 집계가 docker-build 를 기다리지 않음", CI, "needs: [changes, hygiene, secrets, test-core, test-minimal, test-pg, mutation-api, mutation-data, dags, docker-build, terraform]", "needs: [changes, hygiene, secrets, test-core, test-minimal, test-pg, mutation-api, mutation-data, dags, terraform]", [WFT], False),
     ("ci: PG 서비스 이미지를 compose 와 다르게", CI, "  test-pg:\n    runs-on: ubuntu-latest\n    timeout-minutes: 25\n    services:\n      postgres:\n        image: imresamu/postgis:17-3.6.1-bookworm", "  test-pg:\n    runs-on: ubuntu-latest\n    timeout-minutes: 25\n    services:\n      postgres:\n        image: postgres:17", [WFT], False),
-    ("ci: 역할 시험 허용 플래그 제거", CI, '      ALLOW_ROLE_TESTS: "1"\n', "", [WFT], False),
+    ("ci: 역할 테스트 허용 플래그 제거", CI, '      ALLOW_ROLE_TESTS: "1"\n', "", [WFT], False),
     ("weekly: 전체 이력 검사를 diff 로", WEEK, "--mode full", "--mode diff", [WFT], False),
     ("weekly: dags job 이 requirements-dev(= fastapi 충돌)를 다시 설치", WEEK, 'constraints-3.12.txt" -r requirements.txt pytest', 'constraints-3.12.txt" -r requirements-dev.txt', [WFT], False),
     ("weekly: spark job 이 -m spark 로 unit 파일을 걸러 0개 선택", WEEK, "python -m pytest -q tests/spark tests/unit/test_bronze_verify.py", "python -m pytest -q -m spark tests/unit/test_bronze_verify.py", [WFT], False),
@@ -67,7 +67,7 @@ MUTATIONS = [
     ("layers: e2e 계층 제거", "tests/support/layers_plugin.py", '"integration", "spark", "e2e", ', '"integration", "spark", ', [LAYT], False),
     ("pytest.ini: 플러그인 등록 제거", "pytest.ini", "addopts = -ra -p layers_plugin", "addopts = -ra", [LAYT], False),
     ("e2e: 대시보드가 호출하는 경로 오타(실서버에서만 404)", "dashboard/contract.py", '"/v1/traffic/current"', '"/v1/traffic/curent"', [E2E], True),
-    # --- Step 12 (Azure 최소 증거 배포, ADR-0014) ---
+    # --- (Azure 최소 증거 배포, ADR-0014) ---
     ("terraform: SSH 출발지를 모든 곳(*)으로", "infra/terraform/main.tf", "source_address_prefix      = var.allowed_ssh_cidr", 'source_address_prefix      = "*"', [CLD], False),
     ("terraform: SSH 대신 모든 포트를 허용", "infra/terraform/main.tf", 'destination_port_range     = "22"', 'destination_port_range     = "*"', [CLD], False),
     ("terraform: VM 비밀번호 로그인을 켬", "infra/terraform/main.tf", "disable_password_authentication = true", "disable_password_authentication = false", [CLD], False),
@@ -111,7 +111,7 @@ def run_one(i: int, m, tmp_root: Path) -> str:
     text = f.read_text(encoding="utf-8")
     if text.count(old) != 1:
         shutil.rmtree(work, ignore_errors=True)
-        return f"오류: 원문이 {text.count(old)}번 나옴 — 변이 정의를 고쳐야 함"
+        return f"오류: 원문이 {text.count(old)}번 나옴 — 뮤테이션 정의를 고쳐야 함"
     if old == new:
         shutil.rmtree(work, ignore_errors=True)
         return "오류: 바꿀 문자열이 같음"

@@ -1,11 +1,11 @@
-"""Bronze 변환과 스트리밍 쿼리 조립 (Step 4, docs/adr/0005-bronze-spark.md).
+"""Bronze 변환과 스트리밍 쿼리 조립 (docs/adr/0005-bronze-spark.md).
 
 Bronze 는 "정제하지 않고 원래 모양 그대로" 쌓는 층이다. 이 모듈이 하는 일은 세 가지뿐이다.
   1) Kafka 메시지(JSON)를 계약 스키마로 **읽어 두되**, 읽을 수 없는 행도 버리지 않는다 (`_parse_ok`/`_parse_error` 로 표시).
   2) 원문(`_raw_value`)과 Kafka 위치(`_kafka_topic/partition/offset/timestamp/key`)를 함께 남긴다 (재처리·lineage).
   3) envelope 의 `ingested_at`(수집기가 비워 둔 값)을 Bronze 가 채운다.
 
-중복 제거·시간 보정·0값 해석 같은 정제는 하지 않는다 (Silver, Step 5).
+중복 제거·시간 보정·0값 해석 같은 정제는 하지 않는다 (Silver).
 
 변환 함수(`to_bronze_typed`, `to_bronze_raw`)는 배치/스트리밍 DataFrame 둘 다에서 똑같이 동작한다.
 그래서 테스트는 배치 DataFrame 으로 변환을, 파일 sink 로 쓰기·재시작을 따로 확인한다.

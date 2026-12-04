@@ -11,7 +11,7 @@ from typing import Mapping, Optional
 API_VERSION = "1.0.0"
 MIN_KEY_LEN = 24
 
-# 연결마다 거는 안전 옵션. 역할(api_service)에도 같은 값이 있지만 역할 설정은 SET ROLE 로 접속하는 경로(시험·점검)에는 적용되지 않는다.
+# 연결마다 거는 안전 옵션. 역할(api_service)에도 같은 값이 있지만 역할 설정은 SET ROLE 로 접속하는 경로(테스트·점검)에는 적용되지 않는다.
 DB_OPTIONS = ("-c statement_timeout=5000 -c lock_timeout=1000 -c idle_in_transaction_session_timeout=10000 "
               "-c default_transaction_read_only=on -c TimeZone=UTC")
 
@@ -52,15 +52,15 @@ class Settings:
     db_name: str = "urbanstream"
     db_user: str = "api_service"
     db_password: str = field(default="", repr=False)
-    db_dsn: str = field(default="", repr=False)          # 시험용 전체 접속 문자열 (API_DSN). 있으면 host/user/password 보다 우선
-    db_extra_options: str = ""                           # 시험용: "-c role=api_service" 처럼 SET ROLE 경로를 쓸 때
+    db_dsn: str = field(default="", repr=False)          # 테스트용 전체 접속 문자열 (API_DSN). 있으면 host/user/password 보다 우선
+    db_extra_options: str = ""                           # 테스트용: "-c role=api_service" 처럼 SET ROLE 경로를 쓸 때
     pool_max: int = 5
     rate_per_min: int = 120
     rate_burst: int = 40
     cors_origins: tuple = ()
     docs_enabled: bool = True
     stale_after_sec: int = 10800
-    cache_ttl_scale: float = 1.0                         # 0 이면 캐시 끔 (시험·점검용)
+    cache_ttl_scale: float = 1.0                         # 0 이면 캐시 끔 (테스트·점검용)
 
 
 def load_settings(env: Optional[Mapping[str, str]] = None) -> Settings:

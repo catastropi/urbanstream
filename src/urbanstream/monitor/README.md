@@ -1,6 +1,6 @@
 # monitor
 
-상시 감시 프로세스 (`python -m urbanstream.monitor`, compose 서비스 `monitor`). 결정 근거 `docs/adr/0010-step8-dq-monitoring.md`.
+상시 감시 프로세스 (`python -m urbanstream.monitor`, compose 서비스 `monitor`). 결정 근거 `docs/adr/0010-dq-monitoring.md`.
 
 매 60초: Kafka `platform.audit` → `ops.call_event` → 소스 상태(`ops.source_status`) → 수집 공백(`ops.data_gap`) → 레이어 정체(`ops.layer_status`) → DAG 실패 분류 → 알림 → (07:30) 아침 요약.
 

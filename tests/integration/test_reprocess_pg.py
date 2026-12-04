@@ -1,5 +1,5 @@
-"""STEP 1 재처리의 DB 쪽 (Spark 없이): 마이그레이션 015, ops.reprocess_run 상태 전이, gold_load 범위 교체의 가드·잠금·범위 밖 불변.
-설계안 5-3 의 P4~P7 과 5-1 의 U7. 스테이징 Parquet 은 pyarrow 로 직접 만든다. Spark 가 만든 스테이징으로 하는 시험은 tests/spark/test_reprocess_e2e_pg.py."""
+"""재처리의 DB 쪽 (Spark 없이): 마이그레이션 015, ops.reprocess_run 상태 전이, gold_load 범위 교체의 가드·잠금·범위 밖 불변.
+ADR-0015 의 테스트 계획 P4~P7 과 U7. 스테이징 Parquet 은 pyarrow 로 직접 만든다. Spark 가 만든 스테이징으로 하는 테스트는 tests/spark/test_reprocess_e2e_pg.py."""
 from __future__ import annotations
 
 import json

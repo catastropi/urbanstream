@@ -1,4 +1,4 @@
-"""scripts/doc_traces.py: 작업 환경 흔적이 기준보다 늘면 실패하는 래칫 (STEP 5). 이 파일은 패턴을 담고 있어 검사에서 제외된다."""
+"""scripts/doc_traces.py: 작업 환경 흔적 검사 (ADR-0018). 기준은 0건이다. 이 파일은 패턴을 담고 있어 검사에서 제외된다."""
 from __future__ import annotations
 
 import json
@@ -15,9 +15,25 @@ def test_patterns_match_the_audit_examples_and_not_ordinary_words():
     assert DT.count_text("개발 샌드박스는 PostgreSQL 16") == {"샌드박스": 1}
     assert DT.count_text("결과를 채팅에 붙여넣어 주세요") == {"채팅": 1, "붙여넣기 요청": 1}
     assert DT.count_text("사용자 지시: 승인") == {"사용자 지시": 1}
-    assert DT.count_text("DEFERRED 14차 O장") == {"대화 회차": 1}
+    assert DT.count_text("DEFERRED 14차 O장") == {"대화 회차": 1, "작업 장부": 1}
     assert DT.count_text("Claude 가 채운다, Blueprint H절") == {"AI 이름": 1, "Blueprint": 1}
     assert DT.count_text("API 사용자, 2차선 도로, 3차원, 차량 120대, 1차로") == {}
+
+
+def test_patterns_added_with_the_docs_rewrite():
+    assert DT.count_text("단위 시험이 통과") == {"시험(→테스트)": 1}
+    assert DT.count_text("\u2705 완료 \u23f8 보류") == {"상태 이모지": 2}
+    assert DT.count_text("Step 7a 런북, STEP 3B 도구, step12 폴더, STEP 0.5") == {"작업 단계 번호": 4}
+    assert DT.count_text("설계안 6-2 참고, HANDOFF 7장") == {"설계안": 1, "작업 장부": 1}
+    assert DT.count_text("사용자가 Mac 에서 실행 (사용자 작업)") == {"역할 구분": 2}
+    # 단계 번호처럼 보이지만 아닌 것, 기록으로 남기는 이름
+    assert DT.count_text("steps, step_id, stepwise, Step 100, 리소스 그룹 urbanstream-step12-rg, .gitignore 의 HANDOFF.md") == {}
+
+
+def test_applied_migrations_are_not_scanned():
+    files = DT.candidate_files()
+    assert "sql/001_base.sql" not in files and "sql/015_reprocess_run.sql" not in files
+    assert all((DT.ROOT / f).is_file() for f in DT.ALLOW), "ALLOW 에 없는 파일 이름이 있다"
 
 
 def test_compare_reports_growth_and_shrink():
@@ -51,7 +67,7 @@ def test_check_and_update_on_a_small_repo(tmp_path, monkeypatch, capsys):
     assert json.loads(base.read_text(encoding="utf-8")) == {"docs/a.md": 1}
 
 
-def test_repo_baseline_holds():
-    """기준 파일은 3B-1 적용 상태에서 만든 값이다. 이 테스트가 실패하면 새 흔적이 들어온 것(report 로 위치 확인)."""
-    up, _ = DT.compare(DT.current(), DT.load_baseline())
-    assert up == []
+def test_repo_has_no_traces():
+    """기준은 0건이다. 실패하면 새 흔적이 들어온 것이다(`python scripts/doc_traces.py report` 로 위치 확인)."""
+    assert DT.load_baseline() == {}
+    assert DT.current() == {}

@@ -1,4 +1,4 @@
-# UrbanStream Airflow 이미지 (Step 7). 공식 이미지 위에 "JDK + pyspark + DB 드라이버"를 얹는다. 결정 근거: docs/adr/0009-step7-airflow.md
+# UrbanStream Airflow 이미지. 공식 이미지 위에 "JDK + pyspark + DB 드라이버"를 얹는다. 결정 근거: docs/adr/0009-airflow-batch.md
 #
 # 왜 JDK 와 pyspark 를 넣나: gold_stage(Spark)를 Airflow 컨테이너 안에서 서브프로세스로 돌리기 위해서다(결정 ②-B).
 #   docker.sock 을 마운트하는 방식(A)은 호스트 경로·권한·보안 문제로 쓰지 않는다.

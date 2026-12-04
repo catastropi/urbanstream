@@ -1,6 +1,6 @@
 # contracts
 
-API 응답 → envelope + payload 레코드로 이어지는 "계약(schema)"과 파서. **Step 1 에서 구현됨.**
+API 응답 → envelope + payload 레코드로 이어지는 "계약(schema)"과 파서. **구현됨.**
 
 | 파일 | 책임 |
 |---|---|
@@ -20,4 +20,3 @@ API 응답 → envelope + payload 레코드로 이어지는 "계약(schema)"과 
 결정 근거: `docs/adr/0001-envelope-event-time-dedup.md`, `docs/adr/0002-contracts-stdlib-dataclasses.md`
 필드 설명과 미확인 목록: `docs/api-catalog/`
 
-Blueprint 참고: I절(Bronze/Silver/Gold), 10-9(Schema Evolution)

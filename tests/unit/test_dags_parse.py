@@ -46,7 +46,7 @@ def test_schedules(bag):
     assert bag.dags["gold_intraday"].schedule == "20 * * * *"
     assert bag.dags["gold_daily"].schedule == "0 1 * * *"
     assert bag.dags["backfill"].schedule is None
-    assert bag.dags["reprocess"].schedule is None                         # 수동 전용 (STEP 1)
+    assert bag.dags["reprocess"].schedule is None                         # 수동 전용
     assert bag.dags["bus_delay"].schedule == "0 2 * * *"         # gold_daily(01:00) 다음
     assert bag.dags["baseline_build"].schedule == "30 2 * * 0"   # 일요일
     assert bag.dags["incident_impact_finalize"].schedule == "0 3 * * *"
@@ -63,7 +63,7 @@ def test_backfill_params_have_date_pattern(bag):
 
 
 def test_start_date_is_not_in_the_future_of_first_manual_run(bag):
-    # start_date 가 첫 수동 실행 날짜보다 늦으면 Airflow 가 태스크를 만들지 않고 실행이 '성공'으로 끝난다 (11-04 샌드박스에서 재현).
+    # start_date 가 첫 수동 실행 날짜보다 늦으면 Airflow 가 태스크를 만들지 않고 실행이 '성공'으로 끝난다 (11-04 개발 환경에서 재현).
     import pendulum
     for dag_id in EXPECTED:
         start = bag.dags[dag_id].start_date

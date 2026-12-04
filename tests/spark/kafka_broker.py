@@ -1,7 +1,7 @@
-"""시험 전용 Kafka 브로커 (STEP 3B, R1·R2·R4). 운영 브로커가 아니다. 시험이 직접 띄우고 kill -9 로 죽였다 다시 띄운다.
+"""테스트 전용 Kafka 브로커 (R1·R2·R4). 운영 브로커가 아니다. 테스트가 직접 띄우고 kill -9 로 죽였다 다시 띄운다.
 
 URBANSTREAM_TEST_KAFKA_HOME 에 Kafka 배포판(운영 이미지와 같은 3.9.2, kafka_2.13-3.9.2)이 풀려 있어야 한다. CI 는 weekly 의
-recovery-kafka 잡이 내려받는다(.github/workflows/weekly.yml). KRaft 단일 노드, 127.0.0.1 의 빈 포트 두 개, 데이터는 시험 폴더.
+recovery-kafka 잡이 내려받는다(.github/workflows/weekly.yml). KRaft 단일 노드, 127.0.0.1 의 빈 포트 두 개, 데이터는 테스트 폴더.
 보존 기간 검사를 1초마다 하게 둔다(test_bronze_recover_kafka 의 '보존 기간이 지나 지워짐' 재현이 2분 안에 끝나게).
 """
 from __future__ import annotations

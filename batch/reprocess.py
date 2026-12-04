@@ -1,4 +1,4 @@
-"""Bronze→Silver 재처리와 Gold 범위 교체를 하루 단위로 묶는다 (STEP 1, docs/adr/0015-reprocess.md). DAG `reprocess` 가 부른다.
+"""Bronze→Silver 재처리와 Gold 범위 교체를 하루 단위로 묶는다 (docs/adr/0015-reprocess.md). DAG `reprocess` 가 부른다.
 
 하루 D 의 순서 (상태는 ops.reprocess_run.status)
   1. 행 생성 running                                   같은 request_key 의 재시도는 같은 행을 이어 쓴다
@@ -190,7 +190,7 @@ def run_rebuild(d0: date, d1: date, stage_dir: Path, *, tables: list[str], versi
                                  master=os.environ.get("GOLD_SPARK_MASTER", "local[2]"))
             env.update({"SILVER_BRONZE_ROOT": env["GOLD_BRONZE_ROOT"], "SILVER_ROOT": env["GOLD_SILVER_ROOT"],
                         "SILVER_CONFIG_DIR": os.environ.get("SILVER_CONFIG_DIR", str(jobs.ROOT / "config"))})
-            for k in ("SILVER_REBUILD_FAIL_AFTER",):                  # 시험용 실패 주입만 넘긴다
+            for k in ("SILVER_REBUILD_FAIL_AFTER",):                  # 테스트용 실패 주입만 넘긴다
                 if k in os.environ:
                     env[k] = os.environ[k]
             cmd = [sys.executable, "-m", "batch.silver_rebuild", "build", "--tables", ",".join(tables), "--from", d0.isoformat(),

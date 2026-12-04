@@ -275,7 +275,7 @@ class SleepWatcher:
 
     macOS 의 time.monotonic() 은 잠자는 동안 멈춘다고 전제한다 `[추정]` — Mac 에서 scripts/sleep_probe.py 로 확인한다.
     멈추지 않는 환경이면 차이가 0 으로 보여 감지하지 못한다(알림이 '잠자기 격하' 없이 원래 수준으로 나갈 뿐, 오탐은 없다).
-    시계는 주입할 수 있다(시험).
+    시계는 주입할 수 있다(테스트).
     """
 
     def __init__(self, wall: Callable[[], float] = time.time, mono: Callable[[], float] = time.monotonic,

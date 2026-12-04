@@ -1,4 +1,4 @@
-"""Step 8a: sql/009 + PgStore + Notifier 를 실제 Postgres(역할 포함)에서 확인한다."""
+"""sql/009 + PgStore + Notifier 를 실제 Postgres(역할 포함)에서 확인한다."""
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
@@ -138,7 +138,7 @@ def test_prune_removes_old_monitor_rows_as_gold_writer_and_keeps_open_alerts(pg)
 
 
 def test_webhook_5xx_is_recorded_failed_and_carried_into_the_next_success(pg):
-    """R13 (STEP 3B): 웹훅이 5xx 를 주면 예외 없이 status='failed' 로 남고, 다음 전송이 성공할 때 '이전 전달 실패 N건' 이 붙는다.
+    """R13: 웹훅이 5xx 를 주면 예외 없이 status='failed' 로 남고, 다음 전송이 성공할 때 '이전 전달 실패 N건' 이 붙는다.
     (알림 경로가 끊긴 동안 알림이 사라지지 않았다는 것을 사람이 알 수 있게 한다.) 웹훅 주소는 본문에도 남지 않는다."""
     calls: list[str] = []
     ok = {"v": False}

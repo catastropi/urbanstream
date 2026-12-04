@@ -9,17 +9,17 @@ data/**
 !data/**/
 !data/**/.gitkeep
 
-# Step 10: Tableau 용 CSV 추출물(scripts/export_tableau.py). 재생성 가능하고 공개 게시 전 사용자가 직접 검토하므로 git 에 올리지 않는다.
+# Tableau 용 CSV 추출물(scripts/export_tableau.py). 다시 만들 수 있고 공개 게시 전에 사람이 직접 검토하므로 git 에 올리지 않는다.
 tableau/export/
 
-# 환경 파일 백업 (Step 11)
+# 환경 파일 백업
 .env.*
 !.env.example
 
 # 전달용 zip 은 풀고 나면 지운다 (11-09: 저장소에 zip 이 추적된 적이 있다)
 *.zip
 
-# Step 12: Terraform 상태·변수·캐시는 git 에 올리지 않는다(구독 ID·IP 등이 들어간다). 잠금 파일(.terraform.lock.hcl)과 *.tfvars.example 은 올린다.
+# Terraform 상태·변수·캐시는 git 에 올리지 않는다(구독 ID·IP 등이 들어간다). 잠금 파일(.terraform.lock.hcl)과 *.tfvars.example 은 올린다.
 infra/**/.terraform/
 *.tfstate
 *.tfstate.*
@@ -29,7 +29,7 @@ crash.log
 crash.*.log
 .terraform/
 
-# 로컬 전용 작업 문서: 대화 인수인계·점검 보고서·통합본(원본에서 다시 만들 수 있는 파생물)은 저장소에 올리지 않는다.
+# 로컬 전용 메모(인수인계·점검 보고서·통합본)는 저장소에 올리지 않는다.
 HANDOFF.md
 docs/NEXT_CHAT_PROMPT.md
 docs/AUDIT_*.md

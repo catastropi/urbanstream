@@ -1,6 +1,6 @@
-# UrbanStream CI (Step 11, ADR-0013). 실제 API 키·비밀을 쓰지 않는다 — 쓰는 비밀은 자동 발급되는 GITHUB_TOKEN 뿐(여기서는 그마저 읽기 전용).
+# UrbanStream CI (ADR-0013). 실제 API 키·비밀을 쓰지 않는다 — 쓰는 비밀은 자동 발급되는 GITHUB_TOKEN 뿐(여기서는 그마저 읽기 전용).
 # 무거운 job(mutation-api, dags, docker-build)은 관련 파일이 바뀌었을 때만 돈다(scripts/ci_changes.py — 모르면 돌린다).
-# 로컬에서 같은 일을 하는 방법은 docs/runbooks/step11-ci.md.
+# 로컬에서 같은 일을 하는 방법은 docs/runbooks/ci.md.
 name: ci
 
 on:
@@ -56,9 +56,9 @@ jobs:
         run: pip install ruff==0.16.9 -r requirements-api.txt
       - name: ruff (ruff.toml 의 규칙)
         run: ruff check .
-      - name: 문서의 테스트 숫자가 코드와 같은지 (STEP 5)
+      - name: 문서의 테스트 숫자가 코드와 같은지
         run: python scripts/test_inventory.py readme --check
-      - name: 작업 환경 흔적이 기준보다 늘지 않았는지 (STEP 5)
+      - name: 작업 환경 흔적이 기준보다 늘지 않았는지
         run: python scripts/doc_traces.py check
       - name: 추적 금지 파일 (.env · data/ 실파일 · 내보내기 CSV · 캐시)
         run: python scripts/ci_checks.py tracked
@@ -103,11 +103,11 @@ jobs:
       - name: 계층별 결과 요약 (실행 요약 화면에 표로)
         if: always()
         run: python scripts/test_inventory.py summarize junit/*.xml --title "test-core (Python 3.12, DB 없음)"
-      - name: 대시보드 변이 시험 (코드를 일부러 깨서 시험이 잡는지)
+      - name: 대시보드 뮤테이션 테스트 (코드를 일부러 깨서 테스트가 잡는지)
         run: python scripts/mutation_dashboard.py
 
   test-minimal:
-    # Mac 기본 환경(requirements.txt + pytest 만; fastapi·streamlit 없음)에서도 실패 0 인지 — Step 10 의 importorskip 약속을 지킨다.
+    # Mac 기본 환경(requirements.txt + pytest 만; fastapi·streamlit 없음)에서도 실패 0 인지 — importorskip 약속을 지킨다.
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -137,7 +137,7 @@ jobs:
           --health-timeout 5s
           --health-retries 20
     env:
-      # 일회용 DB 라 스키마를 지우는 시험과 클러스터 역할을 지우는 시험(ALLOW_ROLE_TESTS)을 켜도 안전하다.
+      # 일회용 DB 라 스키마를 지우는 테스트와 클러스터 역할을 지우는 테스트(ALLOW_ROLE_TESTS)를 켜도 안전하다.
       GOLD_TEST_DSN: host=127.0.0.1 port=5432 dbname=ut_test user=postgres password=ci-not-a-secret
       ALLOW_ROLE_TESTS: "1"
     steps:
@@ -148,7 +148,7 @@ jobs:
           cache: pip
           cache-dependency-path: requirements*.txt
       - run: pip install -r requirements-dev.txt -r requirements-dashboard.txt
-      - name: 전체 시험 (Spark 제외) — integration · data · api · dashboard · e2e
+      - name: 전체 테스트 (Spark 제외) — integration · data · api · dashboard · e2e
         run: python -m pytest -q -m "not spark" --durations=10 --junitxml=junit/pg.xml
       - name: 계층별 결과 요약 (실행 요약 화면에 표로)
         if: always()
@@ -182,11 +182,11 @@ jobs:
           cache: pip
           cache-dependency-path: requirements*.txt
       - run: pip install -r requirements-dev.txt
-      - name: API 변이 시험 30건
+      - name: API 뮤테이션 테스트 30건
         run: python scripts/mutation_api.py
 
   mutation-data:
-    # STEP 5: 재처리·중복 제거·적재·DQ·증분·잠금 코드를 일부러 망가뜨려 테스트가 잡는지. Spark 항목은 weekly 에서.
+    # 재처리·중복 제거·적재·DQ·증분·잠금 코드를 일부러 망가뜨려 테스트가 잡는지. Spark 항목은 weekly 에서.
     needs: changes
     if: needs.changes.outputs.data == 'true'
     runs-on: ubuntu-latest
@@ -229,9 +229,9 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: requirements*.txt
-      - name: Airflow 3.3.0 (공식 constraints 로 의존성 고정) + 시험 도구
+      - name: Airflow 3.3.0 (공식 constraints 로 의존성 고정) + 테스트 도구
         run: pip install "apache-airflow==3.3.0" --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-3.3.0/constraints-3.12.txt" -r requirements.txt pytest
-      - name: DAG 파싱·운영 정책 시험
+      - name: DAG 파싱·운영 정책 테스트
         run: python -m pytest -q tests/unit/test_dags_parse.py
 
   docker-build:
@@ -246,25 +246,25 @@ jobs:
           python-version: "3.12"
       - name: api 이미지 빌드 (푸시하지 않음)
         run: docker build -f docker/api/Dockerfile -t urbanstream/api:ci .
-      - name: api 이미지 검사 (.env·data·tests 없음, 비루트) + import 연기 시험
+      - name: api 이미지 검사 (.env·data·tests 없음, 비루트) + import 연기 테스트
         run: |
           python scripts/ci_checks.py image-guard urbanstream/api:ci
           docker run --rm --entrypoint python urbanstream/api:ci -c "import api.main"
       - name: dashboard 이미지 빌드 (푸시하지 않음)
         run: docker build -f docker/dashboard/Dockerfile -t urbanstream/dashboard:ci .
-      - name: dashboard 이미지 검사 + import 연기 시험
+      - name: dashboard 이미지 검사 + import 연기 테스트
         run: |
           python scripts/ci_checks.py image-guard urbanstream/dashboard:ci
           docker run --rm --entrypoint python urbanstream/dashboard:ci -c "import dashboard.client, dashboard.contract"
       - name: collector 이미지 빌드 (푸시하지 않음)
         run: docker build -f docker/collector/Dockerfile -t urbanstream/collector:ci .
-      - name: collector 이미지 검사 + 설정 읽기 시험 (네트워크·키 없이)
+      - name: collector 이미지 검사 + 설정 읽기 테스트 (네트워크·키 없이)
         run: |
           python scripts/ci_checks.py image-guard urbanstream/collector:ci
           docker run --rm urbanstream/collector:ci python -m collector status
 
   terraform:
-    # Step 12: Terraform 형식·문법만 본다(apply·plan 은 CI 에서 하지 않는다). 바이너리는 sha256 고정(scripts/ci_terraform.py) — 서드파티 액션을 쓰지 않는다.
+    # Terraform 형식·문법만 본다(apply·plan 은 CI 에서 하지 않는다). 바이너리는 sha256 고정(scripts/ci_terraform.py) — 서드파티 액션을 쓰지 않는다.
     needs: changes
     if: needs.changes.outputs.infra == 'true'
     runs-on: ubuntu-latest

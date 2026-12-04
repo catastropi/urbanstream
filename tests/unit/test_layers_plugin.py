@@ -1,4 +1,4 @@
-"""tests/support/layers_plugin.py + pytest.ini — 계층 마커가 시험 결과를 바꾸지 않는지 지킨다 (Step 11)."""
+"""tests/support/layers_plugin.py + pytest.ini — 계층 마커가 테스트 결과를 바꾸지 않는지 지킨다."""
 import importlib.util
 import re
 from pathlib import Path
@@ -52,7 +52,7 @@ def test_pytest_ini_registers_plugin_and_every_marker():
 
 
 def test_mutation_runners_copy_tests_support():
-    """pytest.ini 가 -p layers_plugin 을 요구하므로, 임시 폴더로 복사하는 변이 러너가 tests/support 를 빠뜨리면 전부 오류가 난다."""
+    """pytest.ini 가 -p layers_plugin 을 요구하므로, 임시 폴더로 복사하는 뮤테이션 러너가 tests/support 를 빠뜨리면 전부 오류가 난다."""
     for name in ("mutation_api.py", "mutation_dashboard.py"):
         text = (ROOT / "scripts" / name).read_text(encoding="utf-8")
         assert "tests/support" in text and "pytest.ini" in text, name

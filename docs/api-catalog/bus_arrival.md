@@ -8,7 +8,7 @@
 |---|---|---|
 | 공식명 | 서울특별시_버스도착정보조회 서비스 (data.go.kr) | 승인 목록 |
 | 서비스 / 오퍼레이션 | `ws.bus.go.kr` / `getArrInfoByRouteAll` | 호출 성공 |
-| 쓰이는 문제 | C 대중교통 지연 탐지 | Blueprint |
+| 쓰이는 문제 | C 대중교통 지연 탐지 | 처음 설계 |
 | 인증 | `DATA_GO_KR_KEY` | 호출 성공 |
 | 호출 | `http://ws.bus.go.kr/api/rest/arrive/getArrInfoByRouteAll?ServiceKey=...&busRouteId=100100118` | 2026-11-01 21:53 PASS |
 | 응답 형식 | XML (`ServiceResult`) — `bus_position` 과 같은 껍데기 | 관측 |
@@ -82,4 +82,4 @@ payload 에서 뺀 것: 위의 상수 0 컬럼 10개, 의미 미확인 컬럼 �
 - [ ] `exps`/`kals`/`neus` 모델 이름, `traSpd` 단위, `isArrive` 코드표 (0/2 외 값이 있는지)
 - [ ] 의미 미확인 컬럼 약 45개 (`nmain*`, `nstn*` 는 다음 차량 정보로 보이나 추정) — 활용가이드 확인 후 v2 에서 채택 여부 결정
 - [ ] 막차 이후·심야의 응답 모양 (이번 샘플은 막차 전, 21:53)
-- [ ] 한 호출 236 KB 를 Bronze 에서 어떻게 보관할지 — Step 3 설계 (원본 gzip 보관이 1차 안)
+- [ ] 한 호출 236 KB 를 Bronze 에서 어떻게 보관할지 — 설계 (원본 gzip 보관이 첫 안)

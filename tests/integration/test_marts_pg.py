@@ -1,4 +1,4 @@
-"""Step 7b 마트(batch/marts.py + sql/006) — 실제 Postgres 에서 값·멱등·권한을 확인한다."""
+"""마트(batch/marts.py + sql/006) — 실제 Postgres 에서 값·멱등·권한을 확인한다."""
 from __future__ import annotations
 
 from datetime import date, datetime, timedelta, timezone

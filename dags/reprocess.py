@@ -37,7 +37,7 @@ DEFAULT_ARGS = {"owner": "urbanstream", "retries": 1, "retry_delay": pendulum.du
         "bronze_read_mode": Param("listing", type="string", enum=list(reprocess.READ_MODES),
                                   description="listing: 파티션 폴더 직접 나열(sink 로그 밖 파일도 읽음, 기본) / sink_log: 스트리밍과 같은 시야"),
     },
-    tags=["silver", "gold", "manual", "step1"],
+    tags=["silver", "gold", "manual"],
 )
 def reprocess_dag():
     @task(on_failure_callback=jobs.on_failure)

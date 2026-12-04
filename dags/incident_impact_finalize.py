@@ -1,6 +1,6 @@
 """incident_impact_finalize — 매일 03:00 KST (bus_delay 02:00 다음). 해제된 지 24시간 지난 돌발 에피소드의 영향(문제 B)을 한 번 확정한다.
 
-확정된 에피소드는 다시 계산하지 않는다 → mart.incident_impact 가 있으면 에피소드 원본을 지울 수 있다 (D-95).
+확정된 에피소드는 다시 계산하지 않는다 → mart.incident_impact 가 있으면 에피소드 원본을 지울 수 있다.
 선행: 어제~오늘을 덮는 성공한 적재가 최근 36시간 안에 있어야 한다. 기준선(mv_link_baseline)은 gold_daily 가 갱신한다.
 """
 from __future__ import annotations
@@ -22,7 +22,7 @@ DEFAULT_ARGS = {"owner": "urbanstream", "retries": 3, "retry_delay": pendulum.du
     default_args=DEFAULT_ARGS,
     on_failure_callback=jobs.on_failure,
     dagrun_timeout=pendulum.duration(hours=2),
-    tags=["mart", "incident", "step7c"],
+    tags=["mart", "incident"],
 )
 def incident_impact_finalize():
     @task(on_failure_callback=jobs.on_failure)

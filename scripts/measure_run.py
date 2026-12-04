@@ -1,4 +1,4 @@
-"""STEP 2 측정 하네스 (설계안 5·6장): 실행 전 검사 → 실행 → 10초 감시(자동 중단) → 기록. 항목별 하위 명령.
+"""측정 하네스 (ADR-0016): 실행 전 검사 → 실행 → 10초 감시(자동 중단) → 기록. 항목별 하위 명령.
 
 모든 능동 측정은 data/measure/results/<항목>.jsonl 에 한 회 한 줄로 남는다(무효 회도 지우지 않고 이유와 함께).
 요약은 scripts/measure_report.py 가 만든다. Spark 가 필요한 측정은 gold-runner 요청 큐(kind=measure)로, 합성 Gold 적재는
@@ -19,9 +19,9 @@ measure 컨테이너(`docker compose --profile core --profile measure run --rm`)
     watch         --label m5-2026-11-27 --max-sec 1500      감시를 켜 두고, 걸리면 실행 중인 gold-runner 요청을 취소한다
   M8 API
     api           --n 20                                    엔드포인트 3개 응답 시간
-  A5 안전장치 시험
+  A5 안전장치 테스트
     selftest                                               작은 합성으로 요청 → 강제 중단(.cancel) → 실패 기록까지 확인
-공통 옵션: --repeat N (기본은 설계안 5-1 규칙), --no-gate (시험용. 결과는 무효로 표시), --expected-sec
+공통 옵션: --repeat N (기본은 ADR-0016 규칙), --no-gate (테스트용. 결과는 무효로 표시), --expected-sec
 """
 from __future__ import annotations
 
@@ -114,7 +114,7 @@ def parse_sleep_log(text: str, t0: datetime, t1: datetime) -> bool:
     return False
 
 
-# ------------------------------------------------------------------ 반복 규칙 (설계안 5-1)
+# ------------------------------------------------------------------ 반복 규칙 (ADR-0016)
 
 def plan_reps(first_sec: float, cfg: dict, repeat: Optional[int]) -> tuple[bool, int]:
     """첫 회 소요로 (첫 회를 예열로 볼지, 첫 회 뒤에 더 돌 횟수)."""
@@ -207,7 +207,7 @@ def sampler(cfg: dict) -> Callable[[], dict]:
 
 def run_reps(cfg: dict, item: str, once: Callable[[int], dict], *, repeat: Optional[int], expected_sec: float,
              expected_bytes: float = 0, no_gate: bool = False, meta: Optional[dict] = None, env_file: Optional[str] = None) -> list[dict]:
-    """설계안 5-1 규칙으로 반복한다. once(rep) = 한 회 실행 결과 dict(elapsed_sec, status, ...). 매 회 앞에 검사를 한다.
+    """ADR-0016 규칙으로 반복한다. once(rep) = 한 회 실행 결과 dict(elapsed_sec, status, ...). 매 회 앞에 검사를 한다.
     연속 두 번 중단되면 멈춘다(6-6)."""
     rows: list[dict] = []
     planned: Optional[int] = None
@@ -242,7 +242,7 @@ def run_reps(cfg: dict, item: str, once: Callable[[int], dict], *, repeat: Optio
               + (f"  무효: {row['invalid_reason']}" if invalid else ""))
         aborted_in_row = aborted_in_row + 1 if res.get("status") == "cancelled" else 0
         if aborted_in_row >= 2:
-            print(f"[{item}] 두 번 연속 중단: 이 항목을 멈춘다. 규모를 낮추거나 한계로 적는다 (설계안 6-6)")
+            print(f"[{item}] 두 번 연속 중단: 이 항목을 멈춘다. 규모를 낮추거나 한계로 적는다 (ADR-0016)")
             break
         if res.get("status") == "cancelled":
             settle(cfg)
@@ -563,7 +563,7 @@ def cmd_m7(cfg: dict, a: argparse.Namespace) -> int:
     work = cp / "work"
     item = f"m7_{a.what}"
     pairs = a.pairs or (int(cfg["repeat"]["long_n"]) if a.what == "build" else int(cfg["repeat"]["short_n"]))
-    order = [v for _ in range(pairs) for v in ("original", "copy")]          # A, B, A, B (설계안 5-2)
+    order = [v for _ in range(pairs) for v in ("original", "copy")]          # A, B, A, B (ADR-0016)
     for i, variant in enumerate(order):
         ok, checks = gate(cfg, a.expected_sec or DEFAULT_EXPECTED[item], skip=a.no_gate)
         if not ok:
@@ -681,7 +681,7 @@ def cmd_api(cfg: dict, a: argparse.Namespace) -> int:
     return 0
 
 
-# ------------------------------------------------------------------ A5 안전장치 시험
+# ------------------------------------------------------------------ A5 안전장치 테스트
 
 def cmd_selftest(cfg: dict, a: argparse.Namespace) -> int:
     """작은 합성(도로 소통만)으로 Silver 빌드를 요청하고, cancel_after 초 뒤 강제로 중단해 실행기가 실패로 기록하는지 본다."""
@@ -709,7 +709,7 @@ def cmd_selftest(cfg: dict, a: argparse.Namespace) -> int:
         def feed(self, state: dict) -> Optional[str]:
             super().feed(state)
             forced["n"] += 1
-            return "시험용 강제 중단" if time.monotonic() - t0 >= a.cancel_after else None
+            return "테스트용 강제 중단" if time.monotonic() - t0 >= a.cancel_after else None
     status, body, reason = r.wait(rid, Forced(cfg, targets=["gold-runner"]), max_sec=600)
     passed = status == "cancelled" and "취소" in (body.get("stderr_tail") or "")
     print(f"{'PASS' if passed else 'FAIL'} 강제 중단: 상태 {status}, 실행기 기록 {(body.get('stderr_tail') or '').splitlines()[:1]}, 감시 표본 {forced['n']}개")

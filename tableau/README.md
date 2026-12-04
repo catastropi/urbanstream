@@ -1,6 +1,6 @@
 # tableau
 
-Tableau 로 분석할 때 쓰는 **API 기반 CSV 추출** 폴더 (Step 10, 결정 D10-8: 옵션 A).
+Tableau 로 분석할 때 쓰는 **API 기반 CSV 추출** 폴더 (결정 D10-8: 옵션 A).
 
 - 사용자는 Tableau Desktop 이 없고 **Tableau Public** 을 쓴다. Tableau Public 은 DB(PostGIS)에 직접 연결할 수 없으므로 CSV 파일로 가져온다.
 - 데이터 입구는 대시보드와 같은 **FastAPI(X-API-Key)** 하나다. DB 에 직접 붙지 않는다.
@@ -39,10 +39,9 @@ python scripts/export_tableau.py
 - 날씨 효과는 **연관이지 인과가 아니다**. `insufficient=true` 구간은 해석하지 않는다.
 - 버스 드리프트는 시간표 지연이 아니라 **예측 도착시각의 변화**다.
 
-## 게시 (사용자가 직접)
+## 게시 (사람이 직접)
 
 이 스크립트는 **업로드하지 않는다.** Tableau Public 에 올리면 **누구나 보고 내려받을 수 있다.**
 올리기 전에 `manifest.json` 의 `publish_checklist` 를 확인하고, 원천 데이터 이용 조건과 Tableau Public 약관을 직접 확인한다.
-(이 프로젝트에서는 두 가지 모두 **미확인** 이다 — DEFERRED 참고.)
+(이 프로젝트에서는 두 가지 모두 **미확인** 이다. docs/limitations.md D-170.)
 
-Blueprint 참고: R절(Tableau 구성)

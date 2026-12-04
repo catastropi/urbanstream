@@ -1,4 +1,4 @@
-"""STEP 2 합성 Bronze (설계안 3장). Kafka·수집기·운영 폴더를 거치지 않고, 실제 하루의 '모양'을 본뜬 Bronze Parquet 를 만든다.
+"""합성 Bronze (ADR-0016). Kafka·수집기·운영 폴더를 거치지 않고, 실제 하루의 '모양'을 본뜬 Bronze Parquet 를 만든다.
 
 하위 명령
   profile   실제 하루 Bronze(읽기만) → data/measure/profile/<날짜>.json

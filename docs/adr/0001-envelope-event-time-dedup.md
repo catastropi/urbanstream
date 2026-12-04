@@ -1,26 +1,26 @@
 # ADR-0001 — envelope 필드, event_time 규칙, dedup_key 규칙
 
-- 상태: 확정 (Step 1, 2026-11-02)
+- 상태: 확정 (2026-11-02)
 - 관련: `src/urbanstream/contracts/`, `docs/api-catalog/`
 
 ## 배경
 
 인수인계 문서(2026-11-01)는 envelope 후보와 소스별 event_time/dedup_key 를 '제안'으로 적고 사용자 확인이 필요하다고 했다.
-한편 폴더 뼈대의 `src/urbanstream/contracts/README.md`(Blueprint 기준)는 다른 이름의 envelope 를 정의하고 있었다.
-두 목록을 합쳐 하나로 확정한다. 충돌 시 Blueprint 이름을 따른다는 인수인계 6장의 규칙을 적용했다.
+한편 처음 설계 문서를 따른 폴더 뼈대의 `src/urbanstream/contracts/README.md` 는 다른 이름의 envelope 를 정의하고 있었다.
+두 목록을 합쳐 하나로 확정한다. 충돌하면 처음 설계 문서의 이름을 따른다는 규칙을 적용했다.
 
 ## 결정 1 — envelope 필드 (11개 + payload)
 
 | 필드 | 출처 | 비고 |
 |---|---|---|
-| `event_id` | Blueprint | `source_system` + `dedup_key` 에서 만든 결정적 UUID (uuid5) |
-| `source_system` | Blueprint (인수인계의 `source`) | `seoul_traffic` 등 5개 |
-| `schema_version` | Blueprint | `traffic_speed_v1` 처럼 스키마 이름+버전 |
+| `event_id` | 처음 설계 | `source_system` + `dedup_key` 에서 만든 결정적 UUID (uuid5) |
+| `source_system` | 처음 설계 (인수인계의 `source`) | `seoul_traffic` 등 5개 |
+| `schema_version` | 처음 설계 | `traffic_speed_v1` 처럼 스키마 이름+버전 |
 | `event_time` | 공통 | 소스 규칙에 따름 (결정 2) |
 | `fetched_at` | 공통 | 응답을 받은 시각 |
-| `ingested_at` | Blueprint | 파서는 None, 수집기/Bronze 가 채움 |
+| `ingested_at` | 처음 설계 | 파서는 None, 수집기/Bronze 가 채움 |
 | `ingest_id` | 인수인계 | API 호출 1회 = ID 1개 (lineage) |
-| `raw_uri` | Blueprint (인수인계의 `raw_ref`) | 원본 응답 위치. 형식은 Step 3 에서 확정 |
+| `raw_uri` | 처음 설계 (인수인계의 `raw_ref`) | 원본 응답 위치. 형식은 확정 |
 | `dedup_key` | 공통 | 결정 3 |
 | `http_status`, `latency_ms` | 인수인계 | 문제 F(파이프라인 감시)에 필요 |
 
@@ -33,8 +33,8 @@
 
 | 소스 | event_time | 이유 |
 |---|---|---|
-| seoul_traffic | 수집 시각을 분 단위로 절삭 | 소스가 시각을 주지 않는다 (Step 0 확인). 분 단위로 절삭하면 같은 분 재호출이 같은 키가 된다 |
-| seoul_incident | `occr_date`+`occr_time` | `HHMM`/`HHMMSS` 둘 다 받는다 (Step 1 에서 새로 확인) |
+| seoul_traffic | 수집 시각을 분 단위로 절삭 | 소스가 시각을 주지 않는다. 분 단위로 절삭하면 같은 분 재호출이 같은 키가 된다 |
+| seoul_incident | `occr_date`+`occr_time` | `HHMM`/`HHMMSS` 둘 다 받는다 |
 | bus_position | `dataTm` | 차량별로 다르다 (한 호출 안에서 약 20초 폭) |
 | bus_arrival | `mkTm` | 초 단위(정정 2), 한 호출의 모든 행이 같다 |
 | kma_ncst | `baseDate`+`baseTime` | 호출 시각이 아니라 발표 시각 |

@@ -1,11 +1,11 @@
-"""실제 Kafka 로 '도중에 죽고 다시 켜짐' 을 재현한다 (STEP 3B, 설계안 7-3 R2·R4).
+"""실제 Kafka 로 '도중에 죽고 다시 켜짐' 을 재현한다 (ADR-0017 R2·R4).
 
 R2  Bronze 프로세스를 배치 도중 kill -9 → 같은 체크포인트로 다시 켜면 빠짐·중복 없이 이어 쓴다.
-    (운영의 spark-bronze 컨테이너가 OOM 이나 Docker 재시작으로 죽는 경우. 정상 종료 SIGTERM 보다 나쁜 경우를 시험한다)
+    (운영의 spark-bronze 컨테이너가 OOM 이나 Docker 재시작으로 죽는 경우. 정상 종료 SIGTERM 보다 나쁜 경우를 테스트한다)
 R4  Bronze 가 도는 중에 Kafka 브로커를 kill -9 → 다시 켠다. 쿼리가 버티든 실패하든, 체크포인트로 다시 켜면
     브로커가 죽기 전·후의 메시지가 모두 한 번씩만 쓰인다. (운영의 kafka 컨테이너가 죽었다 restart 되는 경우)
 
-실행 조건: conftest.kafka_bootstrap 과 같다. R4 는 브로커를 직접 죽이므로 URBANSTREAM_TEST_KAFKA_HOME(시험 전용 브로커)이 있어야 한다.
+실행 조건: conftest.kafka_bootstrap 과 같다. R4 는 브로커를 직접 죽이므로 URBANSTREAM_TEST_KAFKA_HOME(테스트 전용 브로커)이 있어야 한다.
 Spark Kafka 커넥터가 필요하다 (컨테이너 밖이면 URBANSTREAM_TEST_SPARK_PACKAGES).
 """
 from __future__ import annotations
@@ -119,7 +119,7 @@ def test_bronze_killed_mid_batch_resumes_without_loss_or_duplicates(spark, tmp_p
         p.wait(60)
         log.close()
     done_before = committed_batches(tmp_path)
-    assert done_before * 7 < 200, "죽이기 전에 다 읽어 버리면 '도중에 죽음' 을 시험하지 못한다"
+    assert done_before * 7 < 200, "죽이기 전에 다 읽어 버리면 '도중에 죽음' 을 테스트하지 못한다"
 
     produce(kafka_bootstrap, topic, 50, 1000)                # 죽어 있는 동안 쌓인 메시지
     q = run_available_now(spark, topic, bronze_cfg(tmp_path, kafka_bootstrap, max_offsets_per_trigger=None))
@@ -131,9 +131,9 @@ def test_bronze_killed_mid_batch_resumes_without_loss_or_duplicates(spark, tmp_p
 
 
 def test_bronze_survives_broker_kill_and_restart(spark, tmp_path):
-    """R4. 시험 전용 브로커를 하나 더 띄워 Bronze 가 도는 중에 kill -9 → 20초 뒤 다시 켠다."""
+    """R4. 테스트 전용 브로커를 하나 더 띄워 Bronze 가 도는 중에 kill -9 → 20초 뒤 다시 켠다."""
     if not os.environ.get("URBANSTREAM_TEST_KAFKA_HOME"):
-        pytest.skip("브로커를 죽였다 켜는 시험이라 URBANSTREAM_TEST_KAFKA_HOME(시험 전용 브로커)이 필요하다")
+        pytest.skip("브로커를 죽였다 켜는 테스트라 URBANSTREAM_TEST_KAFKA_HOME(테스트 전용 브로커)이 필요하다")
     from kafka_broker import Broker
     from pyspark.errors import StreamingQueryException
 

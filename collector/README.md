@@ -1,6 +1,6 @@
 # collector
 
-실제 운영 중인 Open API 를 폴링해서 계약(`src/urbanstream/contracts/`)으로 해석하고 Kafka 로 발행하는 상시 프로세스. **Step 3 에서 구현됨.**
+실제 운영 중인 Open API 를 폴링해서 계약(`src/urbanstream/contracts/`)으로 해석하고 Kafka 로 발행하는 상시 프로세스. `collector` 컨테이너로 돈다(`scripts/stack.sh up-collector`).
 
 ```zsh
 python scripts/create_topics.py        # 토픽 만들기 (자동 생성이 꺼져 있다). --plan 은 접속 없이 계획만 출력
@@ -25,5 +25,4 @@ python -m collector run --sequential   # 예전 방식(한 줄로 순서대로) 
 흐름: 예산 확인 → 호출(일시 실패는 재시도) → **원본 저장** → 계약 파서 → 토픽 발행(+DLQ) → audit 1건.
 audit(`platform.audit`)은 호출 시도마다 1건씩 남는다 — 문제 F(파이프라인 감시)의 입력이다.
 
-설계 근거: `docs/adr/0004-collector-topics.md` · 실행 절차: `docs/runbooks/step3-collector.md`
-Blueprint 참고: F절(Architecture), U절(장애 대응), 10-10/10-11(Rate Limit/API 장애)
+설계 근거: `docs/adr/0004-collector-topics.md` · 실행 절차: `docs/runbooks/local-stack.md`

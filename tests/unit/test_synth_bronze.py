@@ -1,5 +1,5 @@
-"""STEP 2 합성 Bronze 생성기(scripts/synth_bronze.py): 시드 재현, 경로·날짜 가드, 합성 표시 네 곳, 규모, 프로파일. JVM 없이 시험한다.
-Spark 로 읽어 Bronze 스키마·Silver 변환을 확인하는 시험은 tests/spark/test_synth_bronze.py."""
+"""합성 Bronze 생성기(scripts/synth_bronze.py): 시드 재현, 경로·날짜 가드, 합성 표시 네 곳, 규모, 프로파일. JVM 없이 테스트한다.
+Spark 로 읽어 Bronze 스키마·Silver 변환을 확인하는 테스트는 tests/spark/test_synth_bronze.py."""
 from __future__ import annotations
 
 import json

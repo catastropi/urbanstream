@@ -2,8 +2,8 @@
 
 화면 코드는 경로 문자열을 직접 쓰지 않고 여기의 Endpoint 만 쓴다. 두 가지가 이 목록을 지킨다.
 - 실행 시: client 가 선언되지 않은 쿼리 매개변수를 거부한다.
-- 시험 시: tests/dashboard/test_contract.py 가 이 목록을 OpenAPI 스냅샷(tests/contract/snapshots/openapi_v1.json)과 대조한다.
-  → API 가 필드를 지우거나 이름을 바꾸면(= 비호환, 원래는 /v2) 대시보드 쪽 시험이 먼저 실패한다.
+- 테스트 시: tests/dashboard/test_contract.py 가 이 목록을 OpenAPI 스냅샷(tests/contract/snapshots/openapi_v1.json)과 대조한다.
+  → API 가 필드를 지우거나 이름을 바꾸면(= 비호환, 원래는 /v2) 대시보드 쪽 테스트가 먼저 실패한다.
 """
 from __future__ import annotations
 

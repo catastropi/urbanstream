@@ -103,7 +103,7 @@ def test_kafka_log_dirs_live_inside_the_named_volume():
 
 
 
-# ---------------------------------------------------------------- Step 4: spark-bronze / Dockerfile
+# ---------------------------------------------------------------- spark-bronze / Dockerfile
 
 SPARK = SERVICES["spark-bronze"]
 DOCKERFILE = (ROOT / "docker" / "spark-base" / "Dockerfile").read_text(encoding="utf-8")
@@ -162,7 +162,7 @@ def test_dockerfile_runs_unprivileged_and_never_copies_secrets_or_data():
     assert ".env" in ignore and "data/" in ignore, ".dockerignore 가 .env 와 data/ 를 제외해야 합니다"
 
 
-# ---------------------------------------------------------------- Step 5: spark-silver
+# ---------------------------------------------------------------- spark-silver
 
 SILVER = SERVICES["spark-silver"]
 
@@ -187,7 +187,7 @@ def test_silver_ui_port_differs_from_bronze_and_memory_limit_covers_heap():
     assert cmd[-1] == "/app/streaming/silver_writer.py"
 
 
-# ---------------------------------------------------------------- Step 6: spark-gold
+# ---------------------------------------------------------------- spark-gold
 
 GOLD = SERVICES["spark-gold"]
 
@@ -204,7 +204,7 @@ def test_gold_mounts_silver_and_bronze_read_only_and_writes_only_gold_stage():
     vols = {v.split(":")[0]: v for v in GOLD["volumes"]}
     assert sorted(vols) == ["./data/bronze", "./data/gold_stage", "./data/silver", "./data/silver_rebuild"]
     assert vols["./data/bronze"].endswith(":ro") and vols["./data/silver"].endswith(":ro")
-    assert vols["./data/silver_rebuild"].endswith(":ro"), "STEP 1: 재처리 버전은 읽기만 한다 (게시는 gold-runner)"
+    assert vols["./data/silver_rebuild"].endswith(":ro"), "재처리 버전은 읽기만 한다 (게시는 gold-runner)"
     assert not vols["./data/gold_stage"].endswith(":ro")
     cmd = GOLD["command"]
     assert cmd[-1] == "/app/batch/gold_stage.py"
@@ -216,7 +216,7 @@ def test_dockerfile_copies_batch_code_only_not_sql_scripts_or_db_loader_secrets(
     assert "batch /app/batch" in copies and not any(c.startswith(("sql", "scripts", ".env")) for c in copies)
 
 
-# ---------------------------------------------------------------- Step 7: Airflow
+# ---------------------------------------------------------------- Airflow
 
 AIRFLOW = {n: SERVICES[n] for n in ("airflow-scheduler", "airflow-apiserver", "airflow-dag-processor")}
 AF_DOCKERFILE = (ROOT / "docker" / "airflow" / "Dockerfile").read_text(encoding="utf-8")
@@ -241,7 +241,7 @@ def test_airflow_secrets_are_required_from_env_and_no_env_file_or_docker_sock():
 def test_airflow_uses_least_privilege_db_role_not_admin():
     env = AIRFLOW["airflow-scheduler"]["environment"]
     assert env["GOLD_WRITER_USER"] == "gold_loader"
-    assert "POSTGRES_PASSWORD" not in env and "POSTGRES_USER" not in env, "업무 DB 관리자 계정을 Airflow 에 주지 마세요 (D-79)"
+    assert "POSTGRES_PASSWORD" not in env and "POSTGRES_USER" not in env, "업무 DB 관리자 계정을 Airflow 에 주지 마세요 (최소 권한, ADR-0009 ④)"
     assert "@postgres:5432/airflow" in env["AIRFLOW__DATABASE__SQL_ALCHEMY_CONN"], "메타데이터는 별도 DB(airflow)"
 
 
@@ -254,7 +254,7 @@ def test_airflow_data_mounts_are_read_only_except_stage_and_logs():
                 assert dst in ("/data/gold_stage", "/opt/airflow/logs"), f"{name}: {v} 는 읽기 전용이어야 합니다"
         assert any(v.startswith("./data/silver:/data/silver:ro") for v in svc["volumes"])
         assert any(v.startswith("./data/bronze:/data/bronze:ro") for v in svc["volumes"])
-        assert "./data/silver_rebuild:/data/silver_rebuild:ro" in svc["volumes"], "STEP 1: silver_verify·inline 스테이징이 재처리 버전을 봐야 한다"
+        assert "./data/silver_rebuild:/data/silver_rebuild:ro" in svc["volumes"], "silver_verify·inline 스테이징이 재처리 버전을 봐야 한다"
 
 
 def test_airflow_scheduler_memory_covers_spark_heap_and_start_order():
@@ -308,7 +308,7 @@ def test_alert_webhook_url_is_referenced_by_name_only():
     assert SERVICES["monitor"]["environment"]["ALERT_WEBHOOK_URL"].startswith("${ALERT_WEBHOOK_URL")
 
 
-# ------------------------------------------------------------------ Step 9: api
+# ------------------------------------------------------------------ api
 def test_api_service_is_opt_in_localhost_only_and_memory_limited():
     api = SERVICES["api"]
     assert api["profiles"] == ["api"]                                   # core 만 켜면 API 는 뜨지 않는다
@@ -361,7 +361,7 @@ def test_stack_sh_up_api_checks_keys_before_starting():
     assert block.index("API_KEYS") < block.index("docker compose up") and "db_bootstrap.py --api" in block and "--build" in block
 
 
-# ------------------------------------------------------------------ Step 10: dashboard
+# ------------------------------------------------------------------ dashboard
 def test_dashboard_service_is_opt_in_localhost_only_and_waits_for_api():
     d = SERVICES["dashboard"]
     assert d["profiles"] == ["dashboard"]                                # 켜지 않으면 뜨지 않는다
@@ -417,7 +417,7 @@ def test_stack_sh_up_dashboard_checks_keys_before_starting_and_enables_all_neede
     assert 'COMPOSE_PROFILES="core,api,dashboard"' in block
 
 
-# ------------------------------------------------------------------ STEP 3A: gold-runner
+# ------------------------------------------------------------------ gold-runner
 RUNNER = SERVICES["gold-runner"]
 
 
@@ -450,7 +450,7 @@ def test_gold_runner_memory_covers_its_spark_heap_and_airflow_defaults_to_runner
     assert "/data/gold_stage/_requests/.runner_alive" in str(RUNNER["healthcheck"])
 
 
-# ------------------------------------------------------------------ STEP 3A: collector
+# ------------------------------------------------------------------ collector
 COLLECTOR = SERVICES["collector"]
 
 
@@ -495,7 +495,7 @@ def test_collector_dockerfile_is_pinned_unprivileged_and_copies_no_secrets():
     assert {l.split("==")[0] for l in lines} == {"confluent-kafka", "python-dotenv", "PyYAML", "requests"}
 
 
-# ------------------------------------------------------------------ STEP 1: 재처리 폴더
+# ------------------------------------------------------------------ 재처리 폴더
 def test_streaming_silver_never_sees_the_rebuild_folder():
     """spark-silver 는 data/silver 와 체크포인트만 쓴다. 재처리 버전 폴더를 주면 sink 로그와 섞일 위험이 생긴다."""
     assert not any("silver_rebuild" in v for v in SERVICES["spark-silver"]["volumes"])
@@ -508,7 +508,7 @@ def test_every_gold_stage_runner_can_see_the_rebuild_pointer():
         assert any(v.split(":")[1] == "/data/silver_rebuild" for v in SERVICES[name]["volumes"]), name
 
 
-# ------------------------------------------------------------------ STEP 2: 측정
+# ------------------------------------------------------------------ 측정
 MEASURE = SERVICES["measure"]
 
 
@@ -578,7 +578,7 @@ def test_every_documented_profile_set_includes_the_services_it_depends_on():
 
 
 def test_kafka_healthcheck_timeout_wraps_the_jvm_itself():
-    """R5 (STEP 3B, D-281): 검사 JVM 을 timeout 이 직접 감싸야 시간 초과 때 JVM 이 남지 않는다
+    """R5 (D-281): 검사 JVM 을 timeout 이 직접 감싸야 시간 초과 때 JVM 이 남지 않는다
     (Docker 의 healthcheck 시간 초과는 sh 만 끝낸다). timeout 값은 Docker 의 검사 시간 한도보다 짧아야 하고, 힙은 작게."""
     hc = SERVICES["kafka"]["healthcheck"]
     cmd = hc["test"][1]

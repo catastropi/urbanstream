@@ -1,4 +1,4 @@
-"""복구 명령 (STEP 3B, 설계안 5장). Mac 의 프로젝트 폴더에서 conda `urbanstream` 환경으로 실행한다. 증상별 안내는 docs/runbooks/recovery.md.
+"""복구 명령 (ADR-0017). Mac 의 프로젝트 폴더에서 conda `urbanstream` 환경으로 실행한다. 증상별 안내는 docs/runbooks/recovery.md.
 
   python scripts/recover.py diagnose            읽기만 한다. 문제마다 '지금 상태 한 줄 + 다음에 칠 명령 한 줄'. 문제가 없으면 '모두 정상'
   python scripts/recover.py clock               Mac 시계와 Docker 시계 비교, 어긋나 있으면 다음 할 일
@@ -8,7 +8,7 @@
 
 지키는 것
   - 비밀 값(.env, 웹훅 URL)을 출력하지 않는다. data/ 에서 지우는 명령이 없다. stack.sh reset·down 을 부르지 않는다.
-  - 바꾸는 명령(resume, bronze --apply)은 STEP 2 측정·훈련 잠금(data/measure/.lock)이 있으면 시작하지 않는다.
+  - 바꾸는 명령(resume, bronze --apply)은 측정·훈련 잠금(data/measure/.lock)이 있으면 시작하지 않는다.
   - Docker Desktop 자체를 죽이지 않는다(결정 6). 응답이 없으면 사람이 칠 두 줄을 보여 준다.
   - bronze --apply 는 '지워진 구간을 잃었다'를 확정하는 조치라 잃을 건수를 보여 주고 yes 를 받는다(결정 4). 확인이 실패해도 자동으로
     되돌리지 않는다(되돌리면 다시 OffsetOutOfRange). 되돌리는 명령을 출력한다.
@@ -173,7 +173,7 @@ def check_host_tools() -> list[Finding]:
     else:
         out.append(Finding("host_watch", True, "돌고 있음"))
     if H.read_pid(H.ROOT / "data" / "measure" / "samples" / "sampler.pid") is None:
-        out.append(Finding("측정 표본", False, "measure_sample 이 돌고 있지 않다 (STEP 2 표본은 지나가면 다시 못 만든다)",
+        out.append(Finding("측정 표본", False, "measure_sample 이 돌고 있지 않다",
                            "python scripts/measure_sample.py --start"))
     return out
 
@@ -239,7 +239,7 @@ def clock(cfg: dict, runner=subprocess.run) -> int:
     print(f"   {DOCKER_RESTART}")
     print("   python scripts/recover.py resume")
     print("2) 버스 표가 '미래 시각'으로 마트를 막았는지: python scripts/recover.py diagnose 의 'DQ 차단' 줄")
-    print("   (VM 시계만 바로 맞추는 명령은 Docker Desktop 에서 되는지 아직 확인하지 않았다. 자연 발생 때 시험해 보고 기록한다)")
+    print("   (VM 시계만 바로 맞추는 명령은 Docker Desktop 에서 되는지 아직 확인하지 않았다. 자연 발생 때 테스트해 보고 기록한다)")
     return 1
 
 

@@ -1,4 +1,4 @@
-"""Silver 행 수 등식 검증(`silver_verify.compare`) 시험. Bronze/Silver 를 작은 배치 표로 만들어 일부러 어긋나게 한다."""
+"""Silver 행 수 등식 검증(`silver_verify.compare`) 테스트. Bronze/Silver 를 작은 배치 표로 만들어 일부러 어긋나게 한다."""
 from __future__ import annotations
 
 import pytest
@@ -159,7 +159,7 @@ def test_format_line_says_which_window_was_compared(spark):
     assert "구간 fetched_at ≥ 2026-11-10 00:00:00Z" in V.format_line(V.compare(b, s, t, since=datetime(2026, 11, 10)))
 
 
-# ---------------------------------------------------------------- 한 번 읽고 재사용 + 시간 검사에도 구간 적용 (D-258, 2026-11-19 2차)
+# ---------------------------------------------------------------- 한 번 읽고 재사용 + 시간 검사에도 구간 적용 (D-258, 2026-11-19 두 번째 수정)
 
 def test_prewindowed_compare_gives_the_same_result_as_windowing_inside_compare(spark):
     from datetime import datetime

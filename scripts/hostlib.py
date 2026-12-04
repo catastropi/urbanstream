@@ -1,8 +1,8 @@
-"""호스트(Mac)에서 도는 STEP 3B 도구(recover.py, host_watch.py, drill.py)가 같이 쓰는 작은 함수들.
+"""호스트(Mac)에서 도는 도구(recover.py, host_watch.py, drill.py)가 같이 쓰는 작은 함수들.
 
 - Docker 는 늘 시간 제한을 두고 부른다. Docker Desktop 이 멈추면 `docker` 명령이 끝없이 기다리기 때문이다(11-24~25).
 - 비밀 값(.env 의 비밀번호, 웹훅 URL)은 읽기만 하고 출력하지 않는다. 오류 문장도 notify 의 마스킹을 거친다.
-- 판정에 쓰는 값은 모두 dict 로 돌려준다. 판정 함수는 순수하게 두고 시험은 가짜 `docker` 로 한다(tests/recovery).
+- 판정에 쓰는 값은 모두 dict 로 돌려준다. 판정 함수는 순수하게 두고 테스트는 가짜 `docker` 로 한다(tests/recovery).
 """
 from __future__ import annotations
 
@@ -269,7 +269,7 @@ def stop_background(pid_path: Path, wait_sec: float = 15) -> tuple[bool, Optiona
 
 
 def measure_lock_path() -> Path:
-    """STEP 2 측정·STEP 3B 훈련이 같이 쓰는 잠금 파일 (config/measure.yaml paths.lock)."""
+    """측정·훈련이 같이 쓰는 잠금 파일 (config/measure.yaml paths.lock)."""
     import yaml
     m = yaml.safe_load((ROOT / "config" / "measure.yaml").read_text(encoding="utf-8"))
     p = Path(m["paths"]["lock"])

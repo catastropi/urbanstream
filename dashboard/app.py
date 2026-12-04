@@ -19,7 +19,7 @@ from dashboard.views import bus, congestion, health, incidents, map_view, overvi
 
 def main() -> None:
     st.set_page_config(page_title="UrbanStream", page_icon="🚦", layout="wide")
-    if runtime._override is None:       # 시험에서는 가짜 클라이언트가 이미 있다
+    if runtime._override is None:       # 테스트에서는 가짜 클라이언트가 이미 있다
         try:
             load_settings()
         except ConfigError as e:

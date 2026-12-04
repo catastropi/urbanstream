@@ -1,4 +1,4 @@
-"""Tableau CSV 내보내기 — API 만 읽고, 집계 열만 내고, 게시하지 않는다 (Step 10, D10-8)."""
+"""Tableau CSV 내보내기 — API 만 읽고, 집계 열만 내고, 게시하지 않는다 (D10-8)."""
 from __future__ import annotations
 
 import csv

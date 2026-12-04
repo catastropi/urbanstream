@@ -1,4 +1,4 @@
-# 감시 루프(monitor) 설정 (Step 8, ADR-0010 D8-2/D8-8). 숫자는 [가정] 시작값 — 7일 뒤 ops.call_event 분포로 보정한다(D-121).
+# 감시 루프(monitor) 설정 (ADR-0010 D8-2/D8-8). 숫자는 [가정] 시작값 — 7일 뒤 ops.call_event 분포로 보정한다(D-121).
 version: 1
 tick_sec: 60                  # 감시 주기
 kafka:

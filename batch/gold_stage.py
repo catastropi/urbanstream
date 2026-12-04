@@ -6,7 +6,7 @@ Silver 는 streaming/silver_read.read_silver 로 읽는다: 재처리로 게시�
 DB 에 쓰지 않는다. 적재는 batch/gold_load.py (호스트 Python). 스트리밍이 쓰는 폴더(Silver/Bronze)는 읽기만 한다.
 같은 날짜 범위로 다시 돌려도 결과가 같다(스테이징 폴더를 통째로 덮어씀).
 
-읽기 범위 (D-95, D-274)
+읽기 범위 (D-274)
   날짜 범위를 주면 Silver·Bronze 를 모두 파티션 날짜로 잘라 읽는다. 스트리밍이 1분마다 작은 파일을 남기므로, 전체 이력을 읽으면
   읽는 파일 수가 수집한 날 수만큼 매일 늘어난다(예전에는 돌발 수명과 audit 이 그랬다).
   - 돌발 수명(episode)은 '시작일-1 ~ 종료일'에 관측된 사건만, 그 구간의 관측으로 계산한다. 구간 밖의 이력은 적재 때
@@ -79,7 +79,7 @@ def _lookback_cfg(cfg: GoldConfig) -> GoldConfig:
 
 def audit_partitions(raw: DataFrame, cfg: GoldConfig) -> DataFrame:
     """Bronze audit 원문을 파티션 날짜로 자른다: 시작일-lookback ~ 종료일+1. Kafka 시각은 수집 시각보다 늦어 자정 근처 호출이
-    다음 날 파티션에 들어갈 수 있어서 하루를 더 본다. 파티션 열이 없는 입력(시험용 평평한 폴더)은 그대로 둔다."""
+    다음 날 파티션에 들어갈 수 있어서 하루를 더 본다. 파티션 열이 없는 입력(테스트용 평평한 폴더)은 그대로 둔다."""
     if "event_date" not in raw.columns:
         return raw
     lb = _lookback_cfg(cfg)

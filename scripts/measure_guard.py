@@ -1,6 +1,6 @@
-"""STEP 2 측정 안전장치: 설정 읽기, 경로 가드, 금지 시간대, 실행 전 검사, 실행 중 감시 판정 (설계안 6장).
+"""측정 안전장치: 설정 읽기, 경로 가드, 금지 시간대, 실행 전 검사, 실행 중 감시 판정 (ADR-0016).
 
-이 파일의 판정 함수는 순수하다(입력 = measure_sample.collect_state 가 만든 상태 dict). 그래서 Docker 없이 시험한다
+이 파일의 판정 함수는 순수하다(입력 = measure_sample.collect_state 가 만든 상태 dict). 그래서 Docker 없이 테스트한다
 (tests/unit/test_measure_guard.py). Docker·DB 를 실제로 읽는 것은 아래 `check` 명령뿐이다.
 
 사용 (프로젝트 루트, 호스트 Python)
@@ -190,7 +190,7 @@ def _gib(n: Optional[float]) -> str:
 
 def gate_checks(state: dict, cfg: dict, *, now: datetime, expected_sec: float = 0, expected_bytes: float = 0,
                 cpu_avg: Optional[float] = None, lock_exists: bool = False) -> list[Check]:
-    """실행 전 검사 (설계안 6-2). state 에는 power·db·runner_queue 가 있으면 함께 본다. 없는 값은 FAIL 로 본다(모르면 시작하지 않는다)."""
+    """실행 전 검사 (ADR-0016). state 에는 power·db·runner_queue 가 있으면 함께 본다. 없는 값은 FAIL 로 본다(모르면 시작하지 않는다)."""
     g = cfg["gate"]
     out: list[Check] = []
     svc = by_service(state)

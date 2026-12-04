@@ -27,7 +27,7 @@ DEFAULT_ARGS = {"owner": "urbanstream", "retries": 1, "retry_delay": pendulum.du
         "date_from": Param("2026-11-01", type="string", pattern=r"^\d{4}-\d{2}-\d{2}$", description="시작 날짜 (KST, YYYY-MM-DD)"),
         "date_to": Param("2026-11-01", type="string", pattern=r"^\d{4}-\d{2}-\d{2}$", description="끝 날짜 (KST, 포함). 최대 31일"),
     },
-    tags=["gold", "manual", "step7a"],
+    tags=["gold", "manual"],
 )
 def backfill():
     @task

@@ -1,9 +1,9 @@
-"""Bronze 프로파일링 (Step 5-0) — Silver 규칙(워터마크, 중복, 0값/결측, 돌발 처리)을 가정이 아니라 데이터로 정하기 위한 읽기 전용 측정.
+"""Bronze 프로파일링 — Silver 규칙(워터마크, 중복, 0값/결측, 돌발 처리)을 가정이 아니라 데이터로 정하기 위한 읽기 전용 측정.
 
 Bronze 를 읽기만 한다 (아무것도 쓰지 않는다. 결과 JSON 만 `PROFILE_OUT_DIR`(기본 /data/profile)이 있으면 거기에 저장).
 결과는 ADR-0007(0값/결측 정책)과 Silver 워터마크 값의 근거가 된다. 숫자의 의미와 한계는 각 함수 설명에 적었다.
 
-실행: scripts/silver_profile.sh   (docs/runbooks/step5-silver.md)
+실행: scripts/silver_profile.sh   (docs/runbooks/streaming.md)
 
 주의 (측정의 한계)
   - Bronze 의 `ingested_at` 은 Bronze 가 처리한 시각이다. 처음 시작할 때 Kafka 에 쌓여 있던 구간(백필)과 재시작 직후 구간은 몇 시간 늦게 찍혀서
@@ -237,7 +237,7 @@ def profile_table(df: DataFrame, source: str) -> dict:
 def profile_all(spark: SparkSession, cfg: BronzeConfig) -> dict:
     report: dict = {"generated_at_utc": datetime.now(timezone.utc).isoformat(), "bronze_root": cfg.bronze_root, "tables": {}}
     for t in load_tables(cfg.config_dir):
-        if t.source_system is None:        # dlq, audit: 계약 스키마가 없다 (Step 8 에서)
+        if t.source_system is None:        # dlq, audit: 계약 스키마가 없다
             continue
         df = read_bronze(spark, f"{cfg.bronze_root}/{t.name}")
         report["tables"][t.name] = {"rows": 0} if df is None else profile_table(df, t.source_system)

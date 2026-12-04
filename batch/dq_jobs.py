@@ -1,4 +1,4 @@
-"""Step 8b DQ 작업. DAG(dq_report_daily, silver_reconcile_daily)와 마트 DAG 의 사전 점검이 부른다.
+"""DQ 작업. DAG(dq_report_daily, silver_reconcile_daily)와 마트 DAG 의 사전 점검이 부른다.
 
 psycopg·Spark 는 함수 안에서 늦게 불러온다 (DAG 파싱이 가볍게, tests/unit/test_batch_jobs.py 가 확인).
 """
@@ -61,9 +61,9 @@ class DqBlocked(JobError):
 
 
 def fail_fast(msg: str) -> Exception:
-    """재시도 없이 태스크를 실패시키는 예외. Airflow 안이면 AirflowFailException, 밖(시험·손 실행)이면 DqBlocked.
+    """재시도 없이 태스크를 실패시키는 예외. Airflow 안이면 AirflowFailException, 밖(테스트·손 실행)이면 DqBlocked.
     마트 DAG 의 check_upstream 은 '최근 적재 확인'(늦으면 재시도로 풀림)과 'DQ 차단'(재시도 무의미)을 같이 본다.
-    그래서 DAG 의 재시도 횟수는 그대로 두고 DQ 차단만 바로 실패시킨다 (STEP 3B, dag-fail-1124 4.4)."""
+    그래서 DAG 의 재시도 횟수는 그대로 두고 DQ 차단만 바로 실패시킨다 (dag-fail-1124 4.4)."""
     try:
         from airflow.sdk.exceptions import AirflowFailException
     except ImportError:
@@ -106,7 +106,7 @@ def run_silver_reconcile(*, connect: Optional[Callable[[], Any]] = None, runner:
                          base: Optional[Path] = None) -> dict:
     """streaming.silver_verify(Bronze 행 = Silver 행 + 읽을 수 없는 행)를 돌려 결과를 DQ 표에 남긴다. 실패하면 error 알림.
 
-    어디서 Spark 를 띄우나 (STEP 3B): GOLD_STAGE_MODE=runner(기본)면 gold-runner 에 kind=silver_verify 로 맡긴다. 그러면 scheduler
+    어디서 Spark 를 띄우나: GOLD_STAGE_MODE=runner(기본)면 gold-runner 에 kind=silver_verify 로 맡긴다. 그러면 scheduler
     안에 Spark 가 하나도 남지 않고, Spark 는 gold-runner 에서 한 번에 하나만 돈다. inline 이면 예전처럼 이 프로세스의 자식으로 돈다.
     작업 잠금(LOCK_RECONCILE) 안에서 돈다(고아 재시도가 겹쳐 돌지 않게). pool gold_io 도 그대로 쓴다."""
     from batch import jobs as J

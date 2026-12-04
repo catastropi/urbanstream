@@ -1,11 +1,11 @@
-# Mac 끄기·켜기 런북 (Step 12 전, Mac 에서 스택을 돌리는 동안)
+# Mac 끄기·켜기 런북
 
-Mac 에서 실행하는 순서. 비밀 값은 git·이슈·메신저 어디에도 붙이지 않는다. 근거: DEFERRED D-222(Mac 절전), D-211·D-212(Airflow OOM), D-214(재시작 정책).
+Mac 에서 실행하는 순서. 비밀 값은 git·이슈·메신저 어디에도 붙이지 않는다. 근거: D-222(Mac 절전), D-211·D-212(Airflow OOM), D-214(재시작 정책).
 
 ## 0. 먼저 알아둘 것
 - **계속 켜 둘 필요는 없다.** 끄고 켜는 절차만 지키면 된다. 꺼 둔 시간만큼 수집에 **빈 구간**이 생기고, 공공 API 는 실시간 값이라 **나중에 채울 수 없다.**
 - **스택이 도는 동안 덮개를 닫거나 Mac 을 재우면 안 된다.** Mac 이 잠들면 Docker VM·수집기가 같이 멈추고, 깨어난 직후의 몰림으로 Airflow 가 작업을 고아로 처리해 컨테이너가 죽었다(11-07, 11-09). `caffeinate -i` 는 "가만히 둬서 자는 것"만 막고 **덮개를 닫아서 자는 것은 못 막는다.** 켜 둘 때는 전원 연결 + 덮개 열기.
-- 장시간 수집·가동 증거는 Mac 이 아니라 Step 12(클라우드 VM)에서 쌓는다.
+- Mac 은 상시 운영 환경이 아니다. 끊김 없는 장시간 운영은 이 프로젝트의 범위 밖이다([limitations.md](../limitations.md)).
 
 ## 1. 끌 때
 
@@ -166,7 +166,7 @@ python -m collector status
 
 컨테이너가 안 될 때의 예전 방법: `caffeinate -i python -m collector run` (컨테이너를 먼저 멈춘다).
 
-### 2-D. 측정 표본 수집기 (STEP 2 동안)와 호스트 감시 (STEP 3B 부터)
+### 2-D. 측정 표본 수집기와 호스트 감시
 
 Mac 을 재시작했거나 로그아웃했으면 다시 켠다(이미 돌고 있으면 그렇다고 알려 주고 끝난다).
 
@@ -189,8 +189,8 @@ python scripts/host_watch.py --status
 ```
 
 ## 3. 켠 뒤 알아둘 것
-- **STEP 3B 부터: 켠 뒤 무엇이 문제인지 모르겠으면 `python scripts/recover.py diagnose`** (읽기만 한다. 문제마다 다음에 칠 명령을 보여 준다). 2-A 의 켜는 순서를 한 번에 하려면 `python scripts/recover.py resume`. 증상별 표는 `docs/runbooks/recovery.md`.
-- **Airflow 는 꺼진 동안 못 돈 실행을 따라잡지 않는다.** 모든 DAG 가 `catchup=False` — 꺼져 있던 시간대의 Gold·마트는 비어 있다. 필요하면 `backfill` DAG 로 수동 보충(HANDOFF 7장).
+- **켠 뒤 무엇이 문제인지 모르겠으면 `python scripts/recover.py diagnose`** (읽기만 한다. 문제마다 다음에 칠 명령을 보여 준다). 2-A 의 켜는 순서를 한 번에 하려면 `python scripts/recover.py resume`. 증상별 표는 `docs/runbooks/recovery.md`.
+- **Airflow 는 꺼진 동안 못 돈 실행을 따라잡지 않는다.** 모든 DAG 가 `catchup=False` — 꺼져 있던 시간대의 Gold·마트는 비어 있다. 필요하면 `backfill` DAG 로 수동 보충([airflow.md](airflow.md) 3절).
 - **켠 직후 몇 분은 Discord 에 적재 정체·소스 down 알림이 올 수 있다.** 보통 곧 "해소" 가 따라온다. 20~30분 지나도 해소가 안 오면 `scripts/stack.sh logs spark-bronze` 등으로 본다.
 - DAG 일시정지 상태는 Airflow DB(볼륨)에 남는다 [추정]. Airflow UI(http://127.0.0.1:8080)에서 DAG 가 켜져 있는지 한 번 본다.
 - **Docker Desktop·Mac 재시작 후 컨테이너는 자동으로 켜지지 않는다**(재시작 정책이 `on-failure`, D-214). 위 2번(보통 2-A)을 다시 한다.
@@ -221,7 +221,7 @@ Kafka 보존 7일(11-19 까지는 72시간)이 지나서 `spark-bronze` 가 `Off
 python scripts/bronze_recover.py status
 ```
 
-**복구는 `docs/runbooks/step4-bronze.md` §8** (`bronze_recover.py reset`). 체크포인트나 `_spark_metadata` 를 손으로 옮기지 않는다.
+**복구는 [recovery.md](recovery.md) 3절** (`recover.py bronze`). 체크포인트나 `_spark_metadata` 를 손으로 옮기지 않는다.
 
 추가로 긴 정지 뒤에는: `up-airflow` 직후 scheduler 메모리(`scripts/stack.sh stats`)를 본다. Airflow 는 `catchup=False` 라 못 돈 실행을 따라잡지 않지만, 깨어난 직후 몇 시간치 `gold_intraday` 가 몰릴 수 있다. 4 GiB 에 가까워지면 scheduler 를 멈춘다(`docker compose stop airflow-scheduler`, 안 멈추면 `docker ps` 로 이름을 보고 `docker kill`). `silver_reconcile_daily`(04:30)의 `silver_verify` 는 최근 1일 구간만 비교하므로 정지 길이와는 무관하다(D-258). 다만 구간을 잘라도 30분을 넘기면 시간 초과이니 Mac 실측 결과를 D-258 에서 확인한다.
 

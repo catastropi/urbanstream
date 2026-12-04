@@ -1,11 +1,11 @@
-"""알림 (Step 7 스텁 → Step 8 에서 웹훅 + ops.alert_event 로 확장).
+"""알림.
 
-**호출 모양(`send`)은 Step 7 에서 고정**했다. 로그 형식 `[notify:<level>] title | body | dedup=<key>` 도 그대로다(기존 시험이 본다).
-Step 8 은 내부만 바꿨다: 로그를 남긴 뒤 Notifier 로 넘긴다 (error·critical → 웹훅 푸시, warning·info → 아침 요약).
+**호출 모양(`send`)은 고정**했다. 로그 형식 `[notify:<level>] title | body | dedup=<key>` 도 그대로다(기존 테스트가 본다).
+은 내부만 바꿨다: 로그를 남긴 뒤 Notifier 로 넘긴다 (error·critical → 웹훅 푸시, warning·info → 아침 요약).
 
 - 어떤 경우에도 예외를 밖으로 던지지 않는다. 알림 실패가 DAG·모니터를 죽이면 안 된다 (잘못된 level 만 ValueError).
 - 이 모듈은 psycopg·pyarrow·airflow·pyspark 를 import 하지 않는다 (필요할 때 함수 안에서 지연 import).
-- DB 접속 정보(GOLD_DSN / GOLD_WRITER_USER)가 없으면 프로세스 안 메모리 저장소를 쓴다 → 호스트 단위시험은 DB·네트워크 없이 돈다.
+- DB 접속 정보(GOLD_DSN / GOLD_WRITER_USER)가 없으면 프로세스 안 메모리 저장소를 쓴다 → 호스트 단위테스트는 DB·네트워크 없이 돈다.
 """
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ def get_notifier() -> Notifier:
 
 
 def set_notifier(n: Optional[Notifier]) -> None:
-    """시험·모니터가 주입한다. None 이면 다음 호출 때 환경에서 다시 만든다."""
+    """테스트·모니터가 주입한다. None 이면 다음 호출 때 환경에서 다시 만든다."""
     global _NOTIFIER
     _NOTIFIER = n
 

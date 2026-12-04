@@ -52,10 +52,10 @@ def get_link(link_id: str, request: Request, response: Response):
     return respond(request, response, 300, build)
 
 
-# 성능(Step 9 측정): 뷰(v_traffic_level / v_traffic_latest)를 통째로 읽으면 DISTINCT ON 이 fact.traffic_speed 전체(150만 행 → 약 5초,
+# 성능 측정: 뷰(v_traffic_level / v_traffic_latest)를 통째로 읽으면 DISTINCT ON 이 fact.traffic_speed 전체(150만 행 → 약 5초,
 # 5초 제한에 걸림)를 정렬한다. 링크별로 LATERAL + LIMIT 1 로 부르면 (link_id, event_time) 인덱스로 링크당 1행만 읽는다(300링크 약 50ms).
 # LIMIT 1 이 없으면 플래너가 뷰를 풀어서 다시 전체 정렬로 돌아간다 → 지우지 말 것(tests/api/test_api_pg.py::test_current_uses_per_link_index_path).
-# 의미는 뷰와 같다. 단 dim.dim_link 에 없는 link_id 의 관측은 나오지 않는다(DEFERRED D-153).
+# 의미는 뷰와 같다. 단 dim.dim_link 에 없는 link_id 의 관측은 나오지 않는다(D-153).
 _CURRENT_WITH_BASE = """
 SELECT l.link_id, l.event_time, l.speed_kmh, l.level, l.day_type, l.kst_hour, l.threshold_n_obs, l.threshold_provisional,
        l.threshold_version, b.baseline_p50, b.baseline_provisional, b.ratio_to_baseline

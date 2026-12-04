@@ -24,7 +24,7 @@ DEFAULT_ARGS = {"owner": "urbanstream", "retries": 2, "retry_delay": pendulum.du
     default_args=DEFAULT_ARGS,
     on_failure_callback=jobs.on_failure,
     dagrun_timeout=pendulum.duration(hours=1),
-    tags=["dq", "step8b"],
+    tags=["dq"],
 )
 def dq_report_daily():
     @task(on_failure_callback=jobs.on_failure, execution_timeout=pendulum.duration(minutes=30))

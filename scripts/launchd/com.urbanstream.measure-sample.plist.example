@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
-  STEP 2 5분 표본 수집기 (scripts/measure_sample.py) 의 launchd 예시. 기본 방법이 아니다.
-  11-25 이 프로젝트의 Mac 에서는 주기 실행이 되지 않았다('domain in on-demand-only mode', 원인 미확정, DEFERRED D-290).
+  5분 표본 수집기 (scripts/measure_sample.py) 의 launchd 예시. 기본 방법이 아니다.
+  11-25 이 프로젝트의 Mac 에서는 주기 실행이 되지 않았다('domain in on-demand-only mode', 원인 미확정, D-290).
   기본은 `python scripts/measure_sample.py --start` (docs/runbooks/measure.md 2절). 이 파일은 다른 Mac 에서 launchd 로 돌리고 싶을 때만 쓴다.
   복사한 뒤 아래 두 경로만 자기 것으로 바꾼다.
     __REPO__    프로젝트 폴더 절대 경로   (예: /Users/<이름>/urbanstream)

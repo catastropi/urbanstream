@@ -1,4 +1,4 @@
-"""scripts/mutation_data.py 의 정의가 지금 코드와 맞는지 (STEP 5). 실제 뮤테이션 실행은 CI 의 mutation-data job 과 weekly 가 한다."""
+"""scripts/mutation_data.py 의 정의가 지금 코드와 맞는지. 실제 뮤테이션 실행은 CI 의 mutation-data job 과 weekly 가 한다."""
 from __future__ import annotations
 
 import re

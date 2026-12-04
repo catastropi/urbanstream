@@ -17,7 +17,7 @@
     data/_recovery/<시각>/ 에 복사해 둔다.
 
 반드시 spark-bronze 를 멈춘 뒤 --apply 한다(실행 중이면 체크포인트를 쓰는 중일 수 있다). 이 스크립트는 멈췄는지 확인하지 못한다.
-멈춤 → 확인 → 고침 → 시작 → 확인을 한 번에 하는 것은 `python scripts/recover.py bronze <표> --apply` 다(STEP 3B).
+멈춤 → 확인 → 고침 → 시작 → 확인을 한 번에 하는 것은 `python scripts/recover.py bronze <표> --apply` 다.
 """
 from __future__ import annotations
 

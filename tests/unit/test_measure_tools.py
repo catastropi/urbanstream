@@ -1,4 +1,4 @@
-"""STEP 2 표본 수집(measure_sample), 환경 기록(measure_env), 하네스(measure_run), 결과 정리(measure_report). Docker·Spark·DB 없이 시험한다."""
+"""표본 수집(measure_sample), 환경 기록(measure_env), 하네스(measure_run), 결과 정리(measure_report). Docker·Spark·DB 없이 테스트한다."""
 from __future__ import annotations
 
 import json
@@ -254,10 +254,10 @@ def test_runner_wait_cancels_when_the_watchdog_fires(tmp_path):
 
     class Fire(G.Watchdog):
         def feed(self, state):
-            return "시험"
+            return "테스트"
     status, res, reason = r.wait(rid, Fire(CFG), max_sec=30)
     fr.stop = True
-    assert status == "cancelled" and reason == "시험" and (r.req_dir / f"{rid}.cancel").exists()
+    assert status == "cancelled" and reason == "테스트" and (r.req_dir / f"{rid}.cancel").exists()
 
 
 def test_compact_partition_merges_by_mtime_hour_and_keeps_rows(tmp_path):

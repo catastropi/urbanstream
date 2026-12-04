@@ -1,4 +1,4 @@
-# UrbanStream 수집기 이미지 (STEP 3A). 결정 근거: docs/adr/0004-collector-topics.md (컨테이너로 옮긴 이유는 같은 문서의 '변경' 절)
+# UrbanStream 수집기 이미지. 결정 근거: docs/adr/0004-collector-topics.md (컨테이너로 옮긴 이유는 같은 문서의 '변경' 절)
 # python slim 위에 requirements-collector.txt 만 설치하고 collector/, src/, config/ 만 복사한다.
 # API 키는 이미지에 넣지 않는다. compose 가 실행할 때 환경 변수로 두 개(SEOUL_API_KEY, DATA_GO_KR_KEY)만 넘긴다.
 # 원본 응답(data/raw)과 호출 예산(data/collector/budget.json)은 호스트 폴더를 마운트해서 호스트에서 돌던 때와 같은 파일을 이어 쓴다.

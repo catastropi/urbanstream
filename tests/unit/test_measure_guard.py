@@ -1,4 +1,4 @@
-"""STEP 2 측정 안전장치(scripts/measure_guard.py): 금지 시간대, 실행 전 검사, 실행 중 감시, 경로·DB·날짜 가드. Docker 없이 시험한다."""
+"""측정 안전장치(scripts/measure_guard.py): 금지 시간대, 실행 전 검사, 실행 중 감시, 경로·DB·날짜 가드. Docker 없이 테스트한다."""
 from __future__ import annotations
 
 import sys

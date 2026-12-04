@@ -1,6 +1,6 @@
 """CLI:  python -m collector {once|run|status}
 
-  once   --source <이름> [--dry-run]   대상을 1사이클씩만 호출하고 결과를 요약한다 (처음 시험할 때)
+  once   --source <이름> [--dry-run]   대상을 1사이클씩만 호출하고 결과를 요약한다 (처음 테스트할 때)
   run    [--only a,b] [--dry-run] [--sequential]
                                         스케줄에 따라 계속 수집한다 (소스별 스레드, Ctrl+C 로 종료, 현재 사이클을 마치고 flush)
   status                                오늘 호출 예산 사용량

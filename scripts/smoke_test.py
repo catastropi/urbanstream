@@ -542,7 +542,7 @@ def cmd_run(args) -> int:
 
     stamp = datetime.now(KST).strftime("%Y%m%dT%H%M%S")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    md = ["# UrbanStream Step 0 스모크 테스트 리포트", "", env_header(), "## 요약", "",
+    md = ["# UrbanStream 스모크 테스트 리포트", "", env_header(), "## 요약", "",
           "| API | 판정 | HTTP | 코드 | 레코드 | 지연(ms) |", "|---|---|---|---|---|---|"]
     for r in results:
         md.append(f"| {r.api} | {r.verdict} | {r.http_status} | {r.code} | {r.n_records} | {r.latency_ms} |")
@@ -554,7 +554,7 @@ def cmd_run(args) -> int:
 
     print("\n" + "=" * 70)
     print(f"리포트 저장: data/smoke/report_{stamp}.md")
-    print("아래 구분선 사이 내용을 통째로 복사해서 채팅에 붙여넣어 주세요 (키는 마스킹되어 있습니다).")
+    print("아래 구분선 사이가 리포트 내용이다 (키는 마스킹되어 있다).")
     print("=" * 70)
     print(md_text)
     print("=" * 70)
@@ -648,7 +648,7 @@ def cmd_cadence(args) -> int:
     print("\n" + "=" * 70)
     print(md)
     print("=" * 70)
-    print(f"저장: data/smoke/cadence_{api}_{stamp}.md  (위 내용을 채팅에 붙여넣어 주세요)")
+    print(f"저장: data/smoke/cadence_{api}_{stamp}.md")
     return 0
 
 
@@ -682,7 +682,7 @@ def cmd_seoul_bus_ids(args) -> int:
     print("위 2개 표에서 원하는 값을 골라 .env 에 아래처럼 채운 뒤 'run' 명령을 실행하세요:")
     print("  SEOUL_BUS_ROUTE_ID=<1/2 표에서 찾은 busRouteId>")
     print("  SEOUL_BUS_STOP_ID=<2/2 표에서 찾은 stId>")
-    print("이 출력 전체를 채팅에 붙여넣어 주시면, 실제 필드명이 예상과 다를 경우 바로 스크립트를 고치겠습니다.")
+    print("실제 필드명이 예상과 다르면 이 출력을 근거로 파서를 고친다.")
     print("(code/message가 이상하면(예: 인증 오류) 공공데이터포털에서 이 서비스 활용신청이 '승인' 상태인지도 확인해 주세요.)")
     print("=" * 70)
     return 0
@@ -785,7 +785,7 @@ def cmd_tago_ids(args) -> int:
     print("  TAGO_CITY_CODE=<1/3 표에서 찾은 서울 코드>")
     print("  TAGO_ROUTE_ID=<2/3 표에서 찾은 routeId>")
     print("  TAGO_NODE_ID=<3/3 표에서 찾은 nodeId>")
-    print("이 출력 전체를 채팅에 붙여넣어 주시면, 실제 필드명이 예상과 다를 경우 바로 스크립트를 고치겠습니다.")
+    print("실제 필드명이 예상과 다르면 이 출력을 근거로 파서를 고친다.")
     print("=" * 70)
     return 0
 
@@ -853,7 +853,7 @@ def main() -> int:
         except (AttributeError, ValueError):
             pass
 
-    p = argparse.ArgumentParser(description="UrbanStream Step 0 API 스모크 테스트")
+    p = argparse.ArgumentParser(description="UrbanStream API 스모크 테스트")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("check-env", help=".env 설정 점검 (네트워크 호출 없음)").set_defaults(fn=cmd_check_env)

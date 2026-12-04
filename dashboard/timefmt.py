@@ -17,7 +17,7 @@ UTC = timezone.utc
 KST = timezone(timedelta(hours=9), "KST")
 DASH = "—"
 
-# 이미 KST 로 오는 필드. 화면 코드가 이 필드에 fmt_kst/to_kst 를 쓰면 구조 가드 시험이 실패한다.
+# 이미 KST 로 오는 필드. 화면 코드가 이 필드에 fmt_kst/to_kst 를 쓰면 구조 가드 테스트가 실패한다.
 KST_NATIVE_FIELDS = ("event_date", "kst_hour")
 
 
@@ -116,7 +116,7 @@ def kst_hour_of(value: Any) -> Optional[int]:
 
 def floor_to(value: Any, seconds: int) -> datetime:
     """시각을 seconds 단위로 내림(UTC). **조회 기간(from/to)을 만들 때 반드시 쓴다** — 초 단위로 달라지는 from/to 는 캐시 키가
-    매번 달라져 캐시가 한 번도 맞지 않고 API 호출 예산을 태운다 (ADR-0012 D10-4, 시험: test_views_budget)."""
+    매번 달라져 캐시가 한 번도 맞지 않고 API 호출 예산을 태운다 (ADR-0012 D10-4, 테스트: test_views_budget)."""
     if seconds <= 0:
         raise ValueError("seconds 는 양수")
     dt = parse_utc(value)

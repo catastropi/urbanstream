@@ -1,6 +1,6 @@
 """모든 소스가 공통으로 쓰는 envelope.
 
-Blueprint(contracts/README)의 필드 이름을 따르고, 파이프라인 자체 감시(문제 F)에 필요한
+처음 설계의 필드 이름을 따르고, 파이프라인 자체 감시(문제 F)에 필요한
 호출 단위 정보(ingest_id, http_status, latency_ms)를 더했다. 근거: docs/adr/0001-envelope-event-time-dedup.md
 
 필드 의미
@@ -11,7 +11,7 @@ Blueprint(contracts/README)의 필드 이름을 따르고, 파이프라인 자�
 - fetched_at     : 우리가 API 응답을 받은 시각
 - ingested_at    : 파이프라인이 저장소/Kafka 에 넣은 시각. 파서는 모르므로 None 이고, 수집기/Bronze 가 채운다.
 - ingest_id      : API 호출 1회를 가리키는 ID. 한 호출에서 나온 레코드는 모두 같다. (lineage 용)
-- raw_uri        : 원본 응답 위치. 형식은 Step 3(Collector)에서 확정한다.
+- raw_uri        : 원본 응답 위치. 형식은 (Collector)에서 확정한다.
 - dedup_key      : 같은 사건을 판별하는 키 (source_system 안에서 유일)
 - http_status    : 호출의 HTTP 상태
 - latency_ms     : 호출 지연

@@ -7,7 +7,7 @@
 왜 sql/ 마이그레이션이 아닌가: CREATE DATABASE 는 트랜잭션 안에서 못 돌린다(migrate.py 는 파일마다 트랜잭션).
 비밀번호는 .env 에서 읽고, 출력하지 않는다. 이미 있으면 비밀번호만 .env 값으로 맞춘다.
 
-Step 9 (API): 역할 api_service 는 sql/013 이 NOLOGIN 으로 만든다. 여기서는 비밀번호를 지정하고 LOGIN 을 켠다(멱등).
+역할 api_service 는 sql/013 이 NOLOGIN 으로 만든다. 여기서는 비밀번호를 지정하고 LOGIN 을 켠다(멱등).
   python scripts/db_bootstrap.py --api   → API 역할만 처리한다(API_DB_PASSWORD 필수). scripts/stack.sh up-api 가 부른다.
   인자 없이 실행(up-airflow·up-monitor)하면 기존 동작 그대로이고, API_DB_PASSWORD 가 .env 에 있을 때만 API 역할도 맞춘다 — 없으면 건너뛴다(기존 흐름을 깨지 않는다).
 """

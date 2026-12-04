@@ -1,4 +1,4 @@
-"""STEP 2 표본 수집 (M1 스트리밍 배치 시간, M2 자원 사용). 읽기만 한다: docker stats·inspect, 체크포인트 파일 시각, 디스크 여유.
+"""표본 수집 (M1 스트리밍 배치 시간, M2 자원 사용). 읽기만 한다: docker stats·inspect, 체크포인트 파일 시각, 디스크 여유.
 
 5분마다 한 번 실행하면 data/measure/samples/<KST 날짜>.jsonl 에 한 줄을 붙인다.
 기본은 스스로 반복하는 백그라운드 실행(--start)이다. launchd 예시(scripts/launchd/)는 11-25 Mac 에서 주기 실행이 되지 않아

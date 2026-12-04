@@ -1,4 +1,4 @@
-"""Bronze → Silver 재처리 (STEP 1, docs/adr/0015-reprocess.md). 지난 날짜의 Silver 를 고친 규칙으로 다시 만들고, 날짜별 포인터로 바꿔 끼운다.
+"""Bronze → Silver 재처리 (docs/adr/0015-reprocess.md). 지난 날짜의 Silver 를 고친 규칙으로 다시 만들고, 날짜별 포인터로 바꿔 끼운다.
 
 하위 명령
   build     Bronze(날짜 범위) → 스트리밍과 같은 transform → 결정적 중복 제거 → data/silver_rebuild/<표>/<버전>/   (Spark)
@@ -38,7 +38,7 @@ from streaming import silver_pointer as P  # noqa: E402
 
 READ_MODES = ("listing", "sink_log")
 DEFAULT_REBUILD_ROOT = "/data/silver_rebuild"
-FAIL_ENV = "SILVER_REBUILD_FAIL_AFTER"          # 시험용 실패 주입: 이 표를 쓴 직후 예외 (운영에서는 쓰지 않는다)
+FAIL_ENV = "SILVER_REBUILD_FAIL_AFTER"          # 테스트용 실패 주입: 이 표를 쓴 직후 예외 (운영에서는 쓰지 않는다)
 
 
 class GuardError(RuntimeError):
@@ -221,7 +221,7 @@ def build(spark, cfg, table_names: list[str], days: list[date], *, rebuild_root:
         report["tables"][n] = build_table(spark, cfg, by_name[n], days, rebuild_root=rebuild_root, version=version, mode=mode,
                                           allow_shrink=allow_shrink)
         if fail_after == n:
-            raise RuntimeError(f"시험용 실패 주입 ({FAIL_ENV}={n})")
+            raise RuntimeError(f"테스트용 실패 주입 ({FAIL_ENV}={n})")
     bad = {n: b["reason"] for n, b in report["tables"].items() if b["status"] != "ok"}
     report["ok"] = not bad
     report["bronze_max_ingested_at"] = max((b["bronze_max_ingested_at"] for b in report["tables"].values() if b["bronze_max_ingested_at"]),

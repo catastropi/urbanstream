@@ -1,6 +1,6 @@
-"""Bronze 프로파일링(Step 5-0) 시험. 정답을 아는 작은 Bronze 표를 만들어서 숫자가 맞는지 본다 (실제 Spark, 배치 DataFrame).
+"""Bronze 프로파일링 테스트. 정답을 아는 작은 Bronze 표를 만들어서 숫자가 맞는지 본다 (실제 Spark, 배치 DataFrame).
 
-Bronze 표는 실제 샘플 응답을 `to_bronze_typed` 에 통과시켜 만들고, 시각·키·값만 시험 목적에 맞게 바꾼다 (스키마를 손으로 흉내 내지 않는다).
+Bronze 표는 실제 샘플 응답을 `to_bronze_typed` 에 통과시켜 만들고, 시각·키·값만 테스트 목적에 맞게 바꾼다 (스키마를 손으로 흉내 내지 않는다).
 """
 from __future__ import annotations
 
@@ -79,7 +79,7 @@ def test_lateness_rows_of_the_same_call_are_ties(spark):
 
 
 def test_duplicates_separate_same_call_from_cross_call(spark):
-    # 두 값이 서로 달라야(2 vs 1) 둘을 바꿔 계산하는 실수를 잡을 수 있다 (변이 시험 M2 에서 둘 다 1 이라 살아남았던 것을 고침)
+    # 두 값이 서로 달라야(2 vs 1) 둘을 바꿔 계산하는 실수를 잡을 수 있다 (뮤테이션 테스트 M2 에서 둘 다 1 이라 살아남았던 것을 고침)
     rows = [{"dedup_key": "K1", "ingest_id": "a"}, {"dedup_key": "K1", "ingest_id": "a"}, {"dedup_key": "K1", "ingest_id": "a"},  # 같은 호출 안 중복 2건
             {"dedup_key": "K2", "ingest_id": "a"}, {"dedup_key": "K2", "ingest_id": "b"},                                       # 다른 호출에서 또 봄 1건
             {"dedup_key": "K3", "ingest_id": "b"}]
@@ -148,7 +148,7 @@ def test_arrival_zero_seconds_are_shown_with_their_message(spark):
             {"payload": {"arrive_in_sec": 0, "arrival_msg": "출발대기", "arrive_code": 2}},
             {"payload": {"arrive_in_sec": 0, "arrival_msg": "곧 도착", "arrive_code": 0}},
             {"payload": {"arrive_in_sec": 116, "arrival_msg": "1분56초후[1번째 전]", "arrive_code": 0}},
-            {"payload": {"arrive_in_sec": None, "arrival_msg": "운행종료", "arrive_code": 0}}]      # NULL 은 0 과 따로 센다 (변이 시험 M11)
+            {"payload": {"arrive_in_sec": None, "arrival_msg": "운행종료", "arrive_code": 0}}]      # NULL 은 0 과 따로 센다 (뮤테이션 테스트 M11)
     r = P.arrival(bronze(spark, "bus_arrival", rows))
     assert r["arrive_in_sec_zero"] == 3 and r["arrive_in_sec_null"] == 1
     assert r["arrival_msg_when_zero_top"] == {"곧 도착": 2, "출발대기": 1}

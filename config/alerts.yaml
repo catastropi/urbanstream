@@ -1,4 +1,4 @@
-# 알림 정책 (Step 8, ADR-0010 D8-3/D8-4/D8-5). 숫자는 모두 [가정] 시작값이다 — 1주 뒤 ops.alert_event 통계로 조정한다.
+# 알림 정책 (ADR-0010 D8-3/D8-4/D8-5). 숫자는 모두 [가정] 시작값이다 — 1주 뒤 ops.alert_event 통계로 조정한다.
 # 이 파일을 지우거나 키가 빠져도 코드의 기본값(src/urbanstream/notify/policy.py)이 같은 값으로 동작한다.
 version: 1
 

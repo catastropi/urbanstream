@@ -1,4 +1,4 @@
-"""호스트 감시 (STEP 3B, 설계안 6-2). Mac 에서 1분마다 돈다. Docker Desktop 이나 monitor 컨테이너가 멈춰도 알림이 오게 한다.
+"""호스트 감시 (ADR-0017). Mac 에서 1분마다 돈다. Docker Desktop 이나 monitor 컨테이너가 멈춰도 알림이 오게 한다.
 
 왜 필요한가 (D-126)
   알림은 monitor 컨테이너가 보낸다. Docker Desktop 이 멈추면 monitor 도 같이 멈추므로 가장 큰 장애에서 알림이 0건이었다(11-24~25).

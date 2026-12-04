@@ -1,4 +1,4 @@
-# 성능·규모 측정 런북 (STEP 2)
+# 성능·규모 측정 런북
 
 Mac 에서 측정을 돌리는 순서. 도구는 `scripts/measure_*.py`, `scripts/synth_bronze.py`, 기준 값은 `config/measure.yaml`.
 결과 표는 `docs/performance.md`(측정 뒤 `scripts/measure_report.py` 가 만든다).
@@ -8,7 +8,7 @@ Mac 에서 측정을 돌리는 순서. 도구는 `scripts/measure_*.py`, `script
 
 - **장기 연속 수집 시작일은 2026-11-25** 이다(`collection_start`). 스트리밍 배치 시간·자원 사용·저장량·정기 배치 시간(M1~M4)은 이날부터 센다.
 - **무거운 측정(재처리 7일, 합성 1×·5×·10×, 작은 파일 비교)은 2026-12-09 이후**에 한다(`heavy_after_days: 14`). 그 전에는 5분 표본 수집기만 켜 둔다. 중간에 수집이 길게 끊기면 그만큼 뒤로 민다(`collection_start` 를 고치고 커밋).
-- **STEP 2 동안 Docker Desktop CPU 는 4개로 둔다.** 중간에 바꾸면 앞뒤 숫자를 비교할 수 없다.
+- **측정 기간 동안 Docker Desktop CPU 는 4개로 둔다.** 중간에 바꾸면 앞뒤 숫자를 비교할 수 없다.
 - 측정 도구가 쓰는 곳은 `data/measure/` 뿐이다(git 제외). 운영 폴더(`data/bronze` 등)·운영 DB 에 쓰려 하면 시작하지 않는다.
   예외는 gold-runner 요청 파일 하나(`data/gold_stage/_requests/measure-*.json`)다. 실행기가 이 파일을 보고 측정 작업을 돌린다.
 - 측정 금지 시간대(KST): **매시 :15~:40**, **00:45~05:30**. 쓸 수 있는 창은 매시 :40 ~ 다음 시 :15 의 35분이다. 지금이 어떤지:
@@ -17,7 +17,7 @@ Mac 에서 측정을 돌리는 순서. 도구는 `scripts/measure_*.py`, `script
 python scripts/measure_guard.py window
 ```
 
-## 1. 적용 직후 한 번 (도구 ZIP 적용 뒤)
+## 1. 처음 한 번 (측정 도구를 처음 쓸 때)
 
 1. gold-runner 를 다시 만든다(측정 폴더 마운트가 생긴다). 다른 컨테이너는 그대로 둔다.
 
@@ -32,7 +32,7 @@ COMPOSE_PROFILES="core,airflow" docker compose up -d --no-deps gold-runner
 2. 환경 기록 한 번. `data/measure/env/env-<시각>.json` 이 생긴다. 비밀 값은 적지 않는다(한도 변수 이름과 값만).
 
 ```zsh
-python scripts/measure_env.py --note "STEP 2 시작"
+python scripts/measure_env.py --note "시작"
 ```
 
 3. 표본을 한 번 떠서 화면으로 본다(파일에 쓰지 않음). 컨테이너 12개, `batches` 에 Bronze·Silver 배치가 보이면 정상이다.
@@ -81,7 +81,7 @@ python scripts/measure_sample.py --stop
 launchctl bootout gui/$(id -u)/com.urbanstream.measure-sample; rm -f ~/Library/LaunchAgents/com.urbanstream.measure-sample.plist
 ```
 
-## 3. 안전장치 시험 (한 번, 허용 창 하나)
+## 3. 안전장치 테스트 (한 번, 허용 창 하나)
 
 1. 측정하는 동안에는 터미널 하나에서 잠자기를 막아 둔다. 전원 어댑터를 연결한다.
 
@@ -107,7 +107,7 @@ python scripts/measure_guard.py check
 | 중복 실행 | `data/measure/.lock` 없음 |
 | 수집 | 최근 30분 `ops.data_gap` 새 공백 0 |
 
-3. 자동 중단 시험. 작은 합성(도로 소통 하루치)으로 Silver 빌드를 요청하고 20초 뒤 일부러 중단한다. `PASS 강제 중단` 이 나오면 감시·취소가 실제로 동작한 것이다. 합성 폴더는 끝나면 지운다.
+3. 자동 중단 테스트. 작은 합성(도로 소통 하루치)으로 Silver 빌드를 요청하고 20초 뒤 일부러 중단한다. `PASS 강제 중단` 이 나오면 감시·취소가 실제로 동작한 것이다. 합성 폴더는 끝나면 지운다.
 
 ```zsh
 python scripts/measure_run.py selftest --profile tests/fixtures/measure/profile_small.json
@@ -162,7 +162,7 @@ python scripts/measure_run.py m7 --date 2026-12-07 --run-id c1207 --what verify
 rm -rf data/measure/copy/c1207
 ```
 
-판정: 사본의 최댓값이 원본의 최솟값보다 작고 중앙값이 30% 이상 줄었을 때만 compaction 설계안을 따로 올린다.
+판정: 사본의 최댓값이 원본의 최솟값보다 작고 중앙값이 30% 이상 줄었을 때만 compaction 을 따로 설계한다.
 
 ### 4-4. 합성 1×·5×·10× (M6)
 
@@ -232,7 +232,7 @@ python scripts/measure_report.py --storage
 
 ## 5. 측정한 날 끝에 확인
 
-- 수집 공백: Airflow UI 또는 `ops.v_data_gap_recent`. 측정 시간대에 새 공백이 있으면 STEP 2 능동 측정을 멈추고 원인부터 본다.
+- 수집 공백: Airflow UI 또는 `ops.v_data_gap_recent`. 측정 시간대에 새 공백이 있으면 능동 측정을 멈추고 원인부터 본다.
 - 합성이 운영에 섞이지 않았는지. 둘 다 0 이어야 한다.
 
 ```zsh

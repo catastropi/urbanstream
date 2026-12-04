@@ -17,10 +17,10 @@ PW = "T3st-only-pw-0123456789"
 
 @pytest.fixture
 def fresh(pg):  # noqa: F811
-    """역할은 클러스터 전체에 남아 이전 시험의 LOGIN 상태가 섞인다 → 역할을 지우고 013 을 다시 적용해 '마이그레이션 직후' 상태를 만든다."""
+    """역할은 클러스터 전체에 남아 이전 테스트의 LOGIN 상태가 섞인다 → 역할을 지우고 013 을 다시 적용해 '마이그레이션 직후' 상태를 만든다."""
     if os.environ.get("ALLOW_ROLE_TESTS") != "1":
-        pytest.skip("이 시험은 클러스터 전체 역할 api_service 를 지우고 다시 만든다(비밀번호·LOGIN 도 사라짐). 운영 Postgres 와 같은 "
-                    "클러스터에서는 실행하지 말고, 일회용 Postgres 에서만 ALLOW_ROLE_TESTS=1 로 실행한다 (docs/runbooks/step9-api.md §6)")
+        pytest.skip("이 테스트는 클러스터 전체 역할 api_service 를 지우고 다시 만든다(비밀번호·LOGIN 도 사라짐). 운영 Postgres 와 같은 "
+                    "클러스터에서는 실행하지 말고, 일회용 Postgres 에서만 ALLOW_ROLE_TESTS=1 로 실행한다 (docs/runbooks/api-and-dashboard.md §6)")
     pg.execute("DROP ROLE IF EXISTS api_service")
     pg.execute(SQL_013.read_text(encoding="utf-8"))
     return pg

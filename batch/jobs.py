@@ -1,10 +1,10 @@
-"""Airflow 가 부르는 얇은 함수 모음 (Step 7, ADR-0009).
+"""Airflow 가 부르는 얇은 함수 모음 (ADR-0009).
 
 DAG 파일에는 로직을 두지 않는다. 날짜 계산, 스테이징 폴더 관리, Spark 서브프로세스 실행, 적재, 검증은 전부 여기 있고
 Airflow 없이 단위 테스트할 수 있다. **이 모듈은 import 만으로 pyspark·psycopg 를 불러오지 않는다**(DAG 파싱이 가벼워야 한다).
 
 핵심 약속
-- 윈도우는 '날짜'로 정한다(실행 시각의 간격이 아니라). 잠자기로 실행이 빠져도 다음 실행이 따라잡는다. Step 6 의 멱등 인터페이스 덕분이다.
+- 윈도우는 '날짜'로 정한다(실행 시각의 간격이 아니라). 잠자기로 실행이 빠져도 다음 실행이 따라잡는다. 멱등 인터페이스 덕분이다.
 - 실행마다 스테이징 폴더가 다르다(겹치는 실행이 서로의 파일을 덮어쓰지 않는다). 정리는 base 폴더 안에서만 한다.
 - Spark 서브프로세스에는 DB·Airflow 비밀을 넘기지 않는다(환경을 화이트리스트로 만든다, ADR-0008 ⑤).
 """
@@ -88,7 +88,7 @@ def parse_day(value: Any) -> date:
         raise ValueError(f"날짜는 YYYY-MM-DD 형식이어야 합니다: {value!r}") from e
 
 
-# ------------------------------------------------------------------ 작업 잠금 (STEP 3B, D-212 재발 방지)
+# ------------------------------------------------------------------ 작업 잠금 (D-212 재발 방지)
 
 LOCK_WAIT_SEC = 600          # 잠금을 못 잡으면 이만큼 기다린다(그 뒤 실패 + 알림)
 LOCK_POLL_SEC = 30
@@ -129,7 +129,7 @@ def job_lock(name: str, *, connect: Optional[Callable[[str], Any]] = None, wait_
     - 작업이 끝나면 풀고, 프로세스가 죽어 접속이 끊기면 서버가 저절로 푼다(파일 잠금처럼 남은 찌꺼기를 지울 일이 없다).
     - 못 잡으면 poll_sec 마다 다시 시도하고 wait_sec 가 지나면 LockBusy. 잡고 있는 쪽의 application_name·시작 시각을 메시지에 넣는다.
     - 잠금 전용 접속을 따로 연다. 작업의 적재 접속이 끊겨도 잠금은 작업이 끝날 때까지 유지된다.
-    - connect(label) 는 시험용. 기본은 gold_loader(writer)로 붙는다.
+    - connect(label) 는 테스트용. 기본은 gold_loader(writer)로 붙는다.
     """
     conn = (connect or _lock_connect)(lock_label(name))
     key = lock_key(name)
@@ -176,7 +176,7 @@ def lock_holder(conn: Any, name: str) -> Optional[str]:
 
 @contextmanager
 def no_lock(name: str, **_: Any) -> Iterator[None]:
-    """잠금 없이 (시험, 또는 DB 없이 손으로 돌릴 때)."""
+    """잠금 없이 (테스트, 또는 DB 없이 손으로 돌릴 때)."""
     yield
 
 
@@ -432,7 +432,7 @@ def run_stage_inline(d0: date, d1: date, stage_dir: Path, *, silver_root: Option
     started = time.monotonic()
     LOG.info("gold_stage 시작: %s ~ %s → %s", d0, d1, stage_dir)
     try:
-        with (lock or job_lock)(LOCK_INLINE):         # 되돌리기 모드에서도 Spark 가 이 컨테이너에 두 개 뜨지 않게 (STEP 3B)
+        with (lock or job_lock)(LOCK_INLINE):         # 되돌리기 모드에서도 Spark 가 이 컨테이너에 두 개 뜨지 않게
             proc = runner(cmd, cwd=str(ROOT), env=env, capture_output=True, text=True, timeout=timeout_sec)
     except subprocess.TimeoutExpired as e:
         raise JobError(f"gold_stage 가 {timeout_sec}초 안에 끝나지 않았습니다\n{_tail(_text(e.stderr), 40)}") from e
@@ -462,7 +462,7 @@ def check_manifest(manifest: Mapping[str, Any], d0: date, d1: date, *, started_a
                    require_audit: bool = True) -> list[str]:
     """스테이징 결과가 이번 실행의 것인지, 쓸 수 있는 상태인지 확인한다. 경고 목록을 돌려주고, 치명적이면 JobError.
 
-    - audit 이 없으면 돌발 absent_since 가 전부 NULL(= '아직 목록에 있음')이 된다 → 적재하지 않는다 (Step 6 한계 6).
+    - audit 이 없으면 돌발 absent_since 가 전부 NULL(= '아직 목록에 있음')이 된다 → 적재하지 않는다.
     - 날짜 범위가 다르면 옛 manifest 가 남아 있는 것이다.
     """
     warnings: list[str] = []

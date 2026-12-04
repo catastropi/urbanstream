@@ -4,10 +4,10 @@
 돌발 수명은 스테이징이 '시작일-1 ~ 종료일'의 관측만으로 계산하므로(gold_stage 머리말) 덮어쓰지 않고 기존 행과 합친다(EPISODE_MERGE).
 같은 스테이징을 두 번 적재해도 행이 늘지 않는다. 실행 기록은 ops.load_run. 날짜 범위는 스테이징 manifest 의 것을 기록한다.
 
-mode="replace" (재처리 경로 전용, STEP 1 · ADR-0015): 날짜 범위 d0~d1 의 교체 대상 표를 지우고 스테이징으로 다시 넣는다. 전체가 한 트랜잭션이다.
+mode="replace" (재처리 경로 전용, ADR-0015): 날짜 범위 d0~d1 의 교체 대상 표를 지우고 스테이징으로 다시 넣는다. 전체가 한 트랜잭션이다.
   중간에 하나라도 실패하면 앞 표의 DELETE 까지 되돌아가 Gold 는 적재 전 그대로다. 평소 DAG(gold_intraday·gold_daily)는 계속 upsert 다.
   가드: manifest 범위 = d0~d1, 교체 대상 표의 스테이징이 0행인데 DB 에 행이 있으면 거부(allow_empty 없이는).
-모든 적재는 pg_advisory_xact_lock 으로 서로 겹치지 않는다(Airflow 풀 gold_io 에 더한 2차 방어. 손으로 돌린 적재도 막는다).
+모든 적재는 pg_advisory_xact_lock 으로 서로 겹치지 않는다(Airflow 풀 gold_io 에 더한 두 번째 방어. 손으로 돌린 적재도 막는다).
 
 사용: python -m batch.gold_load [--stage data/gold_stage] [--refresh-mart]
 """
@@ -189,7 +189,7 @@ def check_replace(conn, stage: Path, manifest: dict, d0: date, d1: date, tables:
 def load_all(conn, stage: Path, refresh_mart: bool = False, specs: tuple[TableSpec, ...] = SPECS, dag_id: str | None = None,
              *, mode: str = "upsert", replace: Optional[set[str]] = None, d0: Optional[date] = None, d1: Optional[date] = None,
              allow_empty: bool = False) -> dict:
-    """dag_id: 적재를 부른 DAG 이름 (ops.load_run.dag_id, D-107). job 은 계속 'gold_load' 다 — 마트 선행조건이 job 으로 거른다.
+    """dag_id: 적재를 부른 DAG 이름 (ops.load_run.dag_id). job 은 계속 'gold_load' 다 — 마트 선행조건이 job 으로 거른다.
 
     mode="upsert"(기본): 지금까지와 같다. 표마다 한 트랜잭션.
     mode="replace": replace(표 이름 집합, 기본 REPLACEABLE 전부)의 d0~d1 을 지우고 다시 넣는다. 나머지 표는 upsert. 전체가 한 트랜잭션."""

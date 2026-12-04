@@ -1,5 +1,5 @@
 """OpenAPI 계약. 1) 저장된 스냅샷과 같다 2) 스냅샷을 바꿀 때 '호환되지 않는 변경'을 사람이 알아차리게 한다.
-Step 10 대시보드(Streamlit/Tableau)가 이 필드 이름·열거값에 기대므로, 지우거나 바꾸면 여기서 먼저 걸린다."""
+대시보드(Streamlit/Tableau)가 이 필드 이름·열거값에 기대므로, 지우거나 바꾸면 여기서 먼저 걸린다."""
 from __future__ import annotations
 
 import json

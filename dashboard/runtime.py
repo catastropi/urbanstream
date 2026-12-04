@@ -1,4 +1,4 @@
-"""streamlit 쪽 접착제: 클라이언트 싱글톤(모든 세션 공유), 현재 시각. 시험에서는 set_client_for_tests 로 가짜를 끼운다."""
+"""streamlit 쪽 접착제: 클라이언트 싱글톤(모든 세션 공유), 현재 시각. 테스트에서는 set_client_for_tests 로 가짜를 끼운다."""
 from __future__ import annotations
 
 from datetime import datetime, timezone

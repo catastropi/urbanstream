@@ -8,7 +8,7 @@
 |---|---|---|
 | 공식명 | 서울특별시_버스위치정보조회 서비스 (data.go.kr) | 승인 목록 |
 | 서비스 / 오퍼레이션 | `ws.bus.go.kr` / `getBusPosByRtid` | 호출 성공 |
-| 쓰이는 문제 | C 대중교통 지연 탐지, A 혼잡(버스 속도) | Blueprint |
+| 쓰이는 문제 | C 대중교통 지연 탐지, A 혼잡(버스 속도) | 처음 설계 |
 | 인증 | `DATA_GO_KR_KEY` | 호출 성공 |
 | 호출 | `http://ws.bus.go.kr/api/rest/buspos/getBusPosByRtid?ServiceKey=...&busRouteId=100100118` | 2026-11-01 21:53 PASS |
 | 응답 형식 | XML (`ServiceResult`) | 관측 |

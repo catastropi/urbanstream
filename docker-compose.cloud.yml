@@ -1,4 +1,4 @@
-# Step 12 (ADR-0014): Azure VM 용 덮어쓰기 파일. 기존 docker-compose.yml 은 수정하지 않는다.
+# Azure VM 용 덮어쓰기 파일. 기존 docker-compose.yml 은 수정하지 않는다.
 #
 # 사용 (VM 에서, scripts/cloud_remote.sh 가 한다):
 #   docker compose -f docker-compose.yml -f docker-compose.cloud.yml --profile core --profile api --profile dashboard up -d --build --wait postgres api dashboard

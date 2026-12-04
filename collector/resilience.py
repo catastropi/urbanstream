@@ -44,7 +44,7 @@ class RetryPolicy:
 
 
 class CircuitBreaker:
-    """closed -> (연속 실패 threshold 번 또는 영구 실패) -> open -> (cooldown 경과) -> half_open(시험 1회) -> closed/open"""
+    """closed -> (연속 실패 threshold 번 또는 영구 실패) -> open -> (cooldown 경과) -> half_open(시도 1회) -> closed/open"""
 
     def __init__(self, cfg: BreakerConfig, clock: Callable[[], datetime]):
         self.cfg, self.clock = cfg, clock
@@ -60,7 +60,7 @@ class CircuitBreaker:
                 self.state = "half_open"
                 return True
             return False
-        return True  # half_open: 호출자가 순차 실행이라 시험 호출 1회가 곧 다음 호출이다
+        return True  # half_open: 호출자가 순차 실행이라 시도 호출 1회가 곧 다음 호출이다
 
     def record_success(self) -> None:
         self.state, self.failures, self.opened_until = "closed", 0, None

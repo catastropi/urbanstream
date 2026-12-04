@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""CI 보조 검사 (Step 11, ADR-0013). 워크플로 YAML 에 긴 셸을 쓰지 않고 여기에 두어 로컬에서도 같은 명령으로 돌리고 시험한다.
+"""CI 보조 검사 (ADR-0013). 워크플로 YAML 에 긴 셸을 쓰지 않고 여기에 두어 로컬에서도 같은 명령으로 돌리고 테스트한다.
 
-  python scripts/ci_checks.py tracked              git 이 추적 중인 파일에 .env·data/ 실파일·내보내기 CSV·캐시 파일이 없는지 (D-71, D-163 재발 방지)
+  python scripts/ci_checks.py tracked              git 이 추적 중인 파일에 .env·data/ 실파일·내보내기 CSV·캐시 파일이 없는지 (zip 이 실수로 추적된 적이 있어 재발 방지)
   python scripts/ci_checks.py compose              docker compose --profile '*' config -q 를 '더미' 환경 파일로 실행 (필수 변수 7개 때문에 .env 없이는 실패하므로)
   python scripts/ci_checks.py image-guard IMAGE    빌드한 이미지 안에 .env·data·tests·docs 가 없고 비루트 사용자인지
 
@@ -67,7 +67,7 @@ def cmd_tracked(root: Path = ROOT) -> int:
 
 
 # --- compose -----------------------------------------------------------------------------------------------
-# docker-compose.yml 에서 `${NAME:?…}` 로 필수 처리한 변수들. 시험(tests/unit/test_ci_checks.py)이 compose 와 이 목록이 같은지 대조한다.
+# docker-compose.yml 에서 `${NAME:?…}` 로 필수 처리한 변수들. 테스트(tests/unit/test_ci_checks.py)가 compose 와 이 목록이 같은지 대조한다.
 DUMMY_REQUIRED = ("AIRFLOW_FERNET_KEY", "AIRFLOW_JWT_SECRET", "AIRFLOW_DB_PASSWORD", "GOLD_LOADER_PASSWORD",
                   "POSTGRES_PASSWORD", "KAFKA_CLUSTER_ID", "AIRFLOW_ADMIN_PASSWORD")
 DUMMY_VALUE = "ci-not-a-secret"
@@ -91,7 +91,7 @@ def cmd_compose(root: Path = ROOT) -> int:
         print((r.stderr or r.stdout).strip()[:2000])
         return 1
     print("docker compose config: 통과 (더미 환경 파일, 전체 프로파일)")
-    # Step 12: 클라우드 덮어쓰기 파일을 합친 결과도 문법이 맞는지 본다.
+    # 클라우드 덮어쓰기 파일을 합친 결과도 문법이 맞는지 본다.
     if (root / "docker-compose.cloud.yml").exists():
         with tempfile.TemporaryDirectory() as td:
             envf = Path(td) / "ci.env"

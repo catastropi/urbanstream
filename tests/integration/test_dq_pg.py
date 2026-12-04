@@ -1,4 +1,4 @@
-"""Step 8b: DQ 검사·기록·알림·게이트를 실제 Postgres 에서 확인한다 (합성 데이터에 빈 경우 포함, 역할은 SET ROLE)."""
+"""DQ 검사·기록·알림·게이트를 실제 Postgres 에서 확인한다 (합성 데이터에 빈 경우 포함, 역할은 SET ROLE)."""
 from __future__ import annotations
 
 from datetime import date, datetime, timedelta, timezone
@@ -322,7 +322,7 @@ def test_gold_writer_can_read_every_mart_view(pg):
 
 
 def test_silver_reconcile_in_runner_mode_reads_table_lines_from_the_runner_output(pg, tmp_path):
-    """STEP 3B: 기본(runner) 모드에서는 scheduler 가 Spark 를 띄우지 않고 gold-runner 요청만 남긴다. 대조 실패(코드 1)도 결과로 기록된다."""
+    """기본(runner) 모드에서는 scheduler 가 Spark 를 띄우지 않고 gold-runner 요청만 남긴다. 대조 실패(코드 1)도 결과로 기록된다."""
     from batch import stage_runner as SR
     asked = []
 

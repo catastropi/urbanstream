@@ -1,4 +1,4 @@
-"""Silver 검증 잡 (Step 5, D-08) — Bronze 에서 Silver 로 오면서 행이 사라지거나 생기지 않았는지 대조한다.
+"""Silver 검증 잡 (D-08) — Bronze 에서 Silver 로 오면서 행이 사라지거나 생기지 않았는지 대조한다.
 
 행 수 등식(표마다):   Bronze 전체 = 읽을 수 없는 행(`_parse_error`, 사유별) + 정상 행
                      정상 행의 서로 다른 키 = Silver 의 서로 다른 키        (키 = dedup_key, 돌발은 dedup_key + ingest_id)
@@ -14,7 +14,7 @@ Silver 는 Bronze 를 뒤따라가므로, Silver 가 처리한 마지막 `fetche
 Silver 쪽은 streaming/silver_read.read_silver 로 읽는다(재처리로 게시된 날짜는 그 버전). 게시된 날짜에 재처리 뒤 스트리밍이 행을 더 쓰면
 그 행은 가려진다 → "[재처리 뒤 늦은 행]" 줄로 알린다(실패로 만들지 않는다. 같은 날짜를 다시 재처리하면 반영된다).
 
-실행: scripts/silver_verify.sh   (docs/runbooks/step5-silver.md)
+실행: scripts/silver_verify.sh   (docs/runbooks/streaming.md)
 """
 from __future__ import annotations
 
@@ -100,7 +100,7 @@ def compare(bronze: DataFrame, silver: Optional[DataFrame], table: SilverTable, 
 
 
 def time_checks(silver: DataFrame, source: str) -> dict:
-    """Silver 출력의 시간 검사 (HANDOFF 7-5 완료 기준, D-45). 둘 다 0 이어야 한다.
+    """Silver 출력의 시간 검사. 둘 다 0 이어야 한다.
     future_event: event_time 이 fetched_at 보다 60초 넘게 뒤 (미래 시각). reversal: 버스위치에서 같은 차량의 GPS 시각이 수집 순서대로 거꾸로 감."""
     future = silver.filter(F.col("event_time") > F.col("fetched_at") + F.expr("INTERVAL 60 SECONDS")).count()
     reversal = 0

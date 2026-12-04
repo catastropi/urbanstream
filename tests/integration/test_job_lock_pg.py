@@ -1,4 +1,4 @@
-"""작업 잠금(job_lock)을 실제 PostgreSQL 로 본다 (STEP 3B 4-3). GOLD_TEST_DSN 이 없으면 건너뛴다.
+"""작업 잠금(job_lock)을 실제 PostgreSQL 로 본다. GOLD_TEST_DSN 이 없으면 건너뛴다.
 
 - 두 시도가 동시에 process_incremental: 하나만 스테이징하고, 다른 하나는 기다렸다가 따라잡을 것이 없어 바로 끝난다.
 - 잠금을 잡은 프로세스가 kill -9 로 죽으면 서버가 잠금을 풀어 다음 시도가 진행한다.

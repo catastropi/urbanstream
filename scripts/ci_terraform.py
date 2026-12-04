@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""CI: Terraform 을 '버전·체크섬 고정'으로 내려받아 형식·문법만 검사한다 (Step 12, ADR-0014 D12-9).
+"""CI: Terraform 을 '버전·체크섬 고정'으로 내려받아 형식·문법만 검사한다 (ADR-0014 D12-9).
 
   python scripts/ci_terraform.py check          fmt -check -recursive + init -backend=false + validate   (apply·plan 은 하지 않는다)
 
 - 핀 파일 `.github/terraform.pin` 의 version=…, sha256=…(linux_amd64 zip)이 없거나 형식이 틀리면 **실패**한다(fail-closed).
-  핀은 `python scripts/pin_terraform.py` 가 만든다(사용자 Mac 에서 한 번). 서드파티 액션(hashicorp/setup-terraform)을 쓰지 않으려는 방식이다.
+  핀은 `python scripts/pin_terraform.py` 가 만든다(Mac 에서 한 번). 서드파티 액션(hashicorp/setup-terraform)을 쓰지 않으려는 방식이다.
 - 내려받은 zip 의 sha256 이 핀과 다르면 실행하지 않는다.
 - Azure 에 로그인하지 않고 비밀도 쓰지 않는다. `init -backend=false` 는 provider(registry.terraform.io)를 내려받을 뿐이다.
 """
@@ -33,9 +33,9 @@ class PinError(Exception):
 
 
 def read_pin(path: Path | None = None) -> tuple[str, str]:
-    path = path or PIN   # 호출 시점의 PIN 을 읽는다(시험이 바꿔 끼울 수 있게)
+    path = path or PIN   # 호출 시점의 PIN 을 읽는다(테스트가 바꿔 끼울 수 있게)
     if not path.exists():
-        raise PinError(f"{path.name} 이 없습니다. 사용자 Mac 에서 `python scripts/pin_terraform.py` 를 실행해 만든 뒤 커밋하세요.")
+        raise PinError(f"{path.name} 이 없습니다. Mac 에서 `python scripts/pin_terraform.py` 를 실행해 만든 뒤 커밋하세요.")
     kv = {}
     for line in path.read_text(encoding="utf-8").splitlines():
         if "=" in line and not line.lstrip().startswith("#"):

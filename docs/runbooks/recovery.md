@@ -1,7 +1,7 @@
-# 복구 런북 — 증상을 보고 칠 명령 (STEP 3B)
+# 복구 런북 — 증상을 보고 칠 명령
 
 Mac 의 프로젝트 폴더(`~/PycharmProjects/urbanstream`)에서 conda `urbanstream` 환경으로 친다. 명령은 한 줄씩 복사해 붙인다.
-결정 근거는 `docs/adr/0017-step3b-recovery.md`, 설정 값은 `config/recovery.yaml`. 훈련 기록은 `docs/recovery-drills.md`.
+결정 근거는 `docs/adr/0017-recovery-automation.md`, 설정 값은 `config/recovery.yaml`. 훈련 기록은 `docs/recovery-drills.md`.
 
 **무엇이 문제인지 모르겠으면 언제나 이것부터.** 읽기만 하고 아무것도 바꾸지 않는다. 문제마다 '지금 상태 한 줄 + 다음에 칠 명령 한 줄' 을 보여 준다.
 
@@ -22,10 +22,10 @@ python scripts/recover.py diagnose
 | Airflow scheduler·dag-processor 메모리가 한도 가까이, 깨어난 뒤 느림 | `scripts/stack.sh stats` | 90% 가 5분 넘게 이어지면 host_watch 가 warning. `docker restart urbanstream-airflow-scheduler` | R9 |
 | Gold DAG 가 "이전 시도가 아직 실행 중입니다 (…)" 로 실패 | `python scripts/recover.py diagnose` 의 '작업 잠금' 줄 | 5절 | R10 |
 | Discord 에 알림이 한동안 안 왔다 | `python scripts/host_watch.py --status` | 6절 | R12·R13 |
-| 측정 표본 수집기·host_watch 가 Mac 재시작 뒤 꺼져 있다 | `python scripts/host_watch.py --start` | `python scripts/measure_sample.py --start` (STEP 2 동안) | R11 |
+| 측정 표본 수집기·host_watch 가 Mac 재시작 뒤 꺼져 있다 | `python scripts/host_watch.py --start` | `python scripts/measure_sample.py --start` | R11 |
 
 `recover.py` 는 비밀 값(.env, 웹훅 주소)을 출력하지 않고, `data/` 에서 아무것도 지우지 않으며, `stack.sh reset`·`down` 을 부르지 않는다.
-바꾸는 명령(`resume`, `bronze --apply`)은 STEP 2 측정이나 훈련이 도는 동안(`data/measure/.lock` 이 있으면) 시작하지 않는다.
+바꾸는 명령(`resume`, `bronze --apply`)은 측정이나 훈련이 도는 동안(`data/measure/.lock` 이 있으면) 시작하지 않는다.
 
 ## 2. resume — 멈춘 스택을 순서대로 켜기
 
@@ -61,12 +61,12 @@ python scripts/recover.py bronze bus_arrival --apply
 3분 안에 healthy 와 새 Bronze 파일 확인. 확인이 실패해도 **자동으로 되돌리지 않는다**(되돌리면 다시 OffsetOutOfRange). 화면에 나온
 `cp -p` 되돌리기 명령과 `diagnose` 를 본다. 체크포인트나 `_spark_metadata` 를 손으로 옮기지 않는다(D-258).
 
-자세한 원리와 손으로 하는 방법은 `step4-bronze.md` §8.
+원리는 [incidents.md](../incidents.md) 의 D-255 절.
 
 ## 4. DQ 차단 (버스 표 '미래 시각', 11-24)
 
 증상: `bus_delay`·`incident_impact_finalize`·`weather_traffic_analysis`·`baseline_build` 의 `check_upstream` 이
-"block_mart 규칙이 실패" 로 **재시도 없이** 바로 실패한다(STEP 3B 부터. DQ 결과는 05:00 `dq_report_daily` 에서만 바뀌어 재시도해도 같다).
+"block_mart 규칙이 실패" 로 **재시도 없이** 바로 실패한다(D-295. DQ 결과는 05:00 `dq_report_daily` 에서만 바뀌어 재시도해도 같다).
 
 1. 시계부터 본다. 60초 넘게 어긋나 있으면 화면의 안내(Docker Desktop 재시작 → `resume`)를 따른다.
 
@@ -110,14 +110,14 @@ python scripts/host_watch.py --status
 ```
 
 - 보내지 않고 판정만 보려면 `python scripts/host_watch.py --print`.
-- 웹훅 자체가 되는지는 `scripts/recovery_drill.sh webhook-test` (Discord 에 시험 메시지 1건).
+- 웹훅 자체가 되는지는 `scripts/recovery_drill.sh webhook-test` (Discord 에 테스트 메시지 1건).
 - 웹훅이 5xx 를 주면 알림은 'failed' 로 기록되고, 다음 전송이 성공할 때 "이전 전달 실패 N건" 이 붙는다.
-- **Mac 이 잠들거나 꺼지면 host_watch 도 멈춘다.** 그때는 어디서도 알림이 오지 않는다(Mac 한 대의 한계, Step 12 에서 다룬다).
+- **Mac 이 잠들거나 꺼지면 host_watch 도 멈춘다.** 그때는 어디서도 알림이 오지 않는다(Mac 한 대의 한계, D-297).
 - Mac 을 재시작하거나 로그아웃하면 저절로 켜지지 않는다(launchd 를 쓰지 않는다, D-290). `mac-on-off.md` 2-D.
 
 ## 7. 훈련 (일부러 고장 내기)
 
-수집을 끊는 훈련(`kafka-stop`, `docker-restart`)은 **STEP 2 무거운 측정이 끝난 뒤(12-16 이후 예상)** 에만 한다. 그 전에는
+수집을 끊는 훈련(`kafka-stop`, `docker-restart`)은 **무거운 측정이 끝난 뒤(12-16 이후 예상)** 에만 한다. 그 전에는
 `check` 와 `webhook-test` 만 한다. 측정과 훈련은 같은 잠금을 써서 겹치지 않는다.
 
 ```zsh

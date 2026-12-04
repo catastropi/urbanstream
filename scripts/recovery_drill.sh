@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
-# 복구 훈련 (Step 8, 완료 기준): "일부러 고장 내서 알림이 오는지, 고치면 회복 알림이 오는지" 확인한다.
+# 복구 훈련 (완료 기준): "일부러 고장 내서 알림이 오는지, 고치면 회복 알림이 오는지" 확인한다.
 # 이 스크립트는 고장을 내거나 되돌리는 명령만 실행한다. 알림이 왔는지는 웹훅 채널과 `status` 로 사람이 확인한다.
 # 비밀 값(.env, 웹훅 URL)은 출력하지 않는다. 훈련 중 수집기가 돌고 있으면 아래 설명대로 먼저 멈춘다.
 #
 #   scripts/recovery_drill.sh status          파이프라인 상태 한눈에 (ops.v_pipeline_health, 최근 알림)
 #   scripts/recovery_drill.sh webhook-test    웹훅이 실제로 닿는지 1건 보내기 (info → 아침 요약이 아니라 즉시 보내려고 error 로)
 #   scripts/recovery_drill.sh bad-key         잘못된 API 키로 서울 돌발 소스를 1회 호출 → 소스 down 알림 (수집기를 먼저 멈출 것)
-#   아래 6개는 STEP 3B 에서 scripts/drill.py 로 옮겼다(실행 전 검사·측정 잠금·최대 시간·자동 되돌리기·기록). 이름은 런북 링크 때문에 남긴다.
+#   아래 6개는 scripts/drill.py 로 옮겼다(실행 전 검사·측정 잠금·최대 시간·자동 되돌리기·기록). 이름은 런북 링크 때문에 남긴다.
 #   scripts/recovery_drill.sh kafka-down      = python scripts/drill.py run kafka-stop        (수집 공백이 생긴다. 시기는 docs/runbooks/recovery.md)
 #   scripts/recovery_drill.sh kafka-up        = python scripts/drill.py restore kafka-stop
 #   scripts/recovery_drill.sh spark-down      = python scripts/drill.py run spark-silver-stop
 #   scripts/recovery_drill.sh spark-up        = python scripts/drill.py restore spark-silver-stop
 #   scripts/recovery_drill.sh monitor-down    = python scripts/drill.py run monitor-stop      (이제 host_watch 가 알린다, D-126)
 #   scripts/recovery_drill.sh monitor-up      = python scripts/drill.py restore monitor-stop
-#   잠자기 훈련은 자동화하지 않는다: docs/runbooks/step8-recovery.md 의 "7. 잠자기" 를 따라 직접 덮개를 닫는다.
+#   잠자기 훈련은 자동화하지 않는다: docs/runbooks/alerts-and-dq.md 의 "7. 잠자기" 를 따라 직접 덮개를 닫는다.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY="${PYTHON:-python3}"
@@ -44,7 +44,7 @@ from urbanstream.notify.core import Notifier
 from urbanstream.notify.policy import load_policy
 from urbanstream.notify.store import MemoryStore
 st = Notifier(MemoryStore(), load_policy(), enabled=True, kind=kind, url=url)
-print("전송 결과:", st.emit("error", "웹훅 시험 (UrbanStream)", "이 메시지가 보이면 알림 경로가 정상입니다. password=hunter2 는 가려져야 합니다.", "drill:webhook"))
+print("전송 결과:", st.emit("error", "웹훅 테스트 (UrbanStream)", "이 메시지가 보이면 알림 경로가 정상입니다. password=hunter2 는 가려져야 합니다.", "drill:webhook"))
 PY
     ;;
   bad-key)

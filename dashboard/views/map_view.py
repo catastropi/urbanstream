@@ -25,7 +25,7 @@ def load(client, now):
 
 
 def build_layers(d):
-    """(레이어 목록, 중심 좌표 후보, 요약 숫자). streamlit 없이 시험할 수 있게 분리."""
+    """(레이어 목록, 중심 좌표 후보, 요약 숫자). streamlit 없이 테스트할 수 있게 분리."""
     level_by_link = {r.get("link_id"): r.get("level") for r in d["current"].rows}
     paths, skipped_links = shape.link_paths(d["links"].rows, level_by_link)
     inc, inc_nocoord = shape.incident_points(d["incidents"].rows)

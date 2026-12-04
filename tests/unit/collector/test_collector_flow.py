@@ -134,7 +134,7 @@ def test_budget_exhaustion_stops_retries_and_then_skips(tmp_path):
     c, pub, fetcher, *_ = make_collector(tmp_path, [body("down", 503)], limits={**{s.name: s.daily_budget for s in CFG.sources.values()}, "bus_position": 2})
     rep = c.run_target(POS)
     assert rep.outcome == "failed" and len(fetcher.calls) == 2 and audits(pub)[-1]["budget_stop"] is True
-    c._breaker(POS.key).record_success()  # 회로차단과 무관하게 예산만 시험
+    c._breaker(POS.key).record_success()  # 회로차단과 무관하게 예산만 테스트
     rep = c.run_target(POS)
     assert (rep.outcome, rep.reason) == ("skipped", "budget_exhausted") and len(fetcher.calls) == 2
     assert audits(pub)[-1]["reason"] == "budget_exhausted"

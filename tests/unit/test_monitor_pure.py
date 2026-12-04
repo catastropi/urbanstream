@@ -1,4 +1,4 @@
-"""monitor 순수 계산 시험: 상태 판정·공백·분류·레이어·감사 파싱. 빈 경우(데이터 없음, 창 밖, 증거 없음)를 포함한다."""
+"""monitor 순수 계산 테스트: 상태 판정·공백·분류·레이어·감사 파싱. 빈 경우(데이터 없음, 창 밖, 증거 없음)를 포함한다."""
 import json
 import os
 from datetime import datetime, timedelta, timezone

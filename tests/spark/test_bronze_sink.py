@@ -1,7 +1,7 @@
 """Bronze 쓰기 테스트: 파일 sink + 체크포인트. Kafka 없이 `rate` 소스를 Kafka 열 모양으로 바꿔서 같은 쓰기 코드를 돌린다.
 
 여기서 확인하는 것: 폴더 구조(event_date 분할), 체크포인트 재시작 때 중복·유실 없음, 읽기 설정.
-배치 도중 프로세스가 kill -9 로 죽는 경우와 브로커 재시작은 실제 Kafka 로 test_crash_restart_kafka.py 가 본다 (STEP 3B R2·R4).
+배치 도중 프로세스가 kill -9 로 죽는 경우와 브로커 재시작은 실제 Kafka 로 test_crash_restart_kafka.py 가 본다.
 """
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ def cfg(tmp_path):
 
 def run_until(spark, cfg, message, min_rows, timeout=90):
     """쿼리를 켜서 min_rows 행 이상 처리되면 stop() 으로 끊는다 (= 잡이 살았다가 죽는 것).
-    stop() 은 진행 중인 배치를 중간에 끊을 수도 있다 → 재시작 때 같은 구간을 다시 처리하게 되는 상황까지 시험한다."""
+    stop() 은 진행 중인 배치를 중간에 끊을 수도 있다 → 재시작 때 같은 구간을 다시 처리하게 되는 상황까지 테스트한다."""
     df = to_bronze(fake_kafka_stream(spark, message), TABLE)
     q = write_bronze(df, TABLE, cfg, trigger={"processingTime": "1 second"})
     deadline = time.time() + timeout

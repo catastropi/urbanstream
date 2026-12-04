@@ -131,8 +131,8 @@ def test_circuit_breaker_state_machine():
     clock.advance(99)
     assert not b.allow()
     clock.advance(2)
-    assert b.allow() and b.state == "half_open"          # cooldown 뒤 시험 호출 1회
-    b.record_failure()                                     # 시험 실패 -> 곧바로 다시 open
+    assert b.allow() and b.state == "half_open"          # cooldown 뒤 시도 호출 1회
+    b.record_failure()                                     # 시도 실패 -> 곧바로 다시 open
     assert b.state == "open" and not b.allow()
     clock.advance(101); assert b.allow()
     b.record_success()

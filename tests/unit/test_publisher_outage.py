@@ -1,4 +1,4 @@
-"""R4 생산자 쪽 단위 시험 (STEP 3B): 브로커 없이 전달 콜백만 흉내 낸다. 실제 브로커 판은 tests/recovery/test_publisher_kafka.py.
+"""R4 생산자 쪽 단위 테스트: 브로커 없이 전달 콜백만 흉내 낸다. 실제 브로커 판은 tests/recovery/test_publisher_kafka.py.
 
 확인: 전달 실패를 errors 로 세고 last_error 를 남긴다(조용히 버리지 않는다), 내부 큐가 가득 차면 비우고 한 번 더 넣는다,
 collector/runner 가 한 주기의 실패 수를 '주기 전후 errors 차이' 로 구하므로 errors 는 줄지 않는다.

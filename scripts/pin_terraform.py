@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Terraform 핀 파일(.github/terraform.pin)을 만든다. **사용자 Mac 에서 한 번** 실행한다 (인터넷 필요, 로그인·토큰 불필요).  Step 12, ADR-0014
+"""Terraform 핀 파일(.github/terraform.pin)을 만든다. **Mac 에서 한 번** 실행한다 (인터넷 필요, 로그인·토큰 불필요). ADR-0014
 
   python scripts/pin_terraform.py                   Mac 에 설치된 `terraform version` 의 버전으로 linux_amd64 zip 의 sha256 을 기록
   python scripts/pin_terraform.py --version 1.17.1  특정 버전

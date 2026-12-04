@@ -8,7 +8,7 @@
 - 클라이언트 쪽 호출 예산(기본 분당 100 < 서버 120). 넘으면 부르지 않고 마지막 값(없으면 오류)을 쓴다.
 - 인증 오류(401/403)와 우리 쪽 요청 오류(4xx)는 마지막 값으로 덮지 않는다 — 설정/버그가 보이도록.
 
-streamlit 을 import 하지 않는다(순수 파이썬). 시험에서는 fetch 를 가짜로 바꿔 끼운다.
+streamlit 을 import 하지 않는다(순수 파이썬). 테스트에서는 fetch 를 가짜로 바꿔 끼운다.
 """
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ Fetch = Callable[[str, Mapping[str, str], Mapping[str, str], float], FetchRespon
 
 def requests_fetch(url: str, headers: Mapping[str, str], params: Mapping[str, str], timeout: float) -> FetchResponse:
     """기본 전송. requests 의 예외는 OSError 계열이라 클라이언트가 network 오류로 묶는다."""
-    import requests  # 늦게 import: 시험·내보내기가 이 모듈만 읽어도 requests 없이 가짜 fetch 를 쓸 수 있다
+    import requests  # 늦게 import: 테스트·내보내기가 이 모듈만 읽어도 requests 없이 가짜 fetch 를 쓸 수 있다
 
     r = requests.get(url, headers=dict(headers), params=dict(params), timeout=timeout, allow_redirects=False)
     return FetchResponse(r.status_code, {k.lower(): v for k, v in r.headers.items()}, r.content)
@@ -92,7 +92,7 @@ class ApiClient:
         self._lock = threading.Lock()
         self._key_locks: dict[tuple, threading.Lock] = {}
         self._calls: deque = deque()                 # 최근 60초의 HTTP 시도 시각(monotonic)
-        self.call_log: deque = deque(maxlen=500)     # (경로, 상태) — 시험·사이드바 표시용. 키·매개변수 값은 담지 않는다
+        self.call_log: deque = deque(maxlen=500)     # (경로, 상태) — 테스트·사이드바 표시용. 키·매개변수 값은 담지 않는다
         self._last_refresh = -1e9
 
     @property

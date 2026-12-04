@@ -1,4 +1,4 @@
-"""scripts/ci_changes.py · ci_gitleaks.py · pin_gitleaks.py · pin_actions.py (Step 11)."""
+"""scripts/ci_changes.py · ci_gitleaks.py · pin_gitleaks.py · pin_actions.py."""
 import hashlib
 import importlib.util
 import io

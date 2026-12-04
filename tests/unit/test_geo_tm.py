@@ -1,4 +1,4 @@
-"""EPSG:5181 → WGS84 자체 구현 시험 (pyspark 없이 호스트에서 돈다). 기준값은 pyproj 3.8 로 뽑은 것."""
+"""EPSG:5181 → WGS84 자체 구현 테스트 (pyspark 없이 호스트에서 돈다). 기준값은 pyproj 3.8 로 뽑은 것."""
 import json
 import math
 from datetime import datetime
