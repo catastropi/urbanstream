@@ -62,7 +62,7 @@ Azure에 올렸던 서빙 계층에서 캡처한 화면입니다(11-12 시점 �
 | 수집 호출 | 소스 5종 합계 15,252건. 성공률은 4개 소스가 94~96%이고, 기상청은 발표 직후 `NO_DATA` 응답을 실패로 센 기간이 있어 73%로 낮게 나옴 |
 | Gold 적재 시간 | gold_intraday 평균 3초(최대 19초), gold_daily 평균 4초(최대 9초). 데이터가 작아서 나온 값이라 확장성의 근거는 아님 |
 | API 응답(로컬, 20회) | 중앙값 약 29 ms, 첫 호출 1.85초. 응답 캐시가 있고 `/v1/traffic/current` 하나만 측정 |
-| 테스트 | <!-- tests:readme:start -->테스트 함수 976개(파일 92개, 파라미터 확장 전): unit 525, contract 50, integration 93, spark 123, e2e 4, recovery 47, api 59, dashboard 75. 뮤테이션 테스트는 데이터 로직 27건, API 30건, 대시보드 33건, CI 설정 65건. 실행 결과와 환경은 [docs/testing.md](docs/testing.md)<!-- tests:readme:end --> |
+| 테스트 | <!-- tests:readme:start -->테스트 함수 977개(파일 92개, 파라미터 확장 전): unit 526, contract 50, integration 93, spark 123, e2e 4, recovery 47, api 59, dashboard 75. 뮤테이션 테스트는 데이터 로직 27건, API 30건, 대시보드 33건, CI 설정 65건. 실행 결과와 환경은 [docs/testing.md](docs/testing.md)<!-- tests:readme:end --> |
 | 수집 실측(11-03) | 호출 실패·재시도 0, 발행 수 = 레코드 수, 약 175건/분 |
 
 ## 운영하면서 겪은 문제

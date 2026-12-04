@@ -1,6 +1,7 @@
 """scripts/test_inventory.py: 테스트 수를 코드에서 세고, 문서의 자동 생성 칸과 대조하고, junit 결과를 계층별로 요약한다 (STEP 5)."""
 from __future__ import annotations
 
+import subprocess
 import sys
 from pathlib import Path
 
@@ -99,3 +100,17 @@ def test_summarize_cli_writes_the_step_summary_and_fails_on_failures(tmp_path, m
     assert TI.main(["summarize", str(p), "--title", "제목"]) == 1
     assert "### 제목" in out.read_text(encoding="utf-8")
     assert TI.main(["summarize", str(tmp_path / "none.xml")]) == 1
+
+
+@pytest.mark.parametrize("script, args", [
+    ("scripts/test_inventory.py", ["readme", "--check"]),
+    ("scripts/test_inventory.py", ["scan"]),
+    ("scripts/doc_traces.py", ["check"]),
+])
+def test_hygiene_scripts_run_without_pytest(script, args):
+    """CI hygiene job 은 ruff 와 requirements-api.txt 만 설치한다. 거기서 도는 스크립트가 pytest 를 import 하면 안 된다(D-312)."""
+    code = ("import runpy, sys; sys.modules['pytest'] = None; "
+            f"sys.argv = [{script!r}, *{args!r}]; runpy.run_path({script!r}, run_name='__main__')")
+    r = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True)
+    assert "No module named 'pytest'" not in r.stderr and "import of pytest halted" not in r.stderr, r.stderr[-800:]
+    assert r.returncode == 0, r.stdout[-400:] + r.stderr[-800:]

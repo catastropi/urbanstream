@@ -10,7 +10,7 @@ CI 의 hygiene job 이 `readme --check` 로 코드와 같은지 확인한다. �
 <!-- tests:testing:start -->
 | 계층 | 테스트 함수 |
 |---|---:|
-| unit | 525 |
+| unit | 526 |
 | contract | 50 |
 | integration | 93 |
 | spark | 123 |
@@ -18,7 +18,7 @@ CI 의 hygiene job 이 `readme --check` 로 코드와 같은지 확인한다. �
 | recovery | 47 |
 | api | 59 |
 | dashboard | 75 |
-| 합계 | 976 |
+| 합계 | 977 |
 
 `data` 표시가 붙은 테스트 55개는 위 계층에 이미 들어 있다(다시 분류한 것이라 합계에 더하지 않는다).
 
@@ -28,7 +28,7 @@ CI 의 hygiene job 이 `readme --check` 로 코드와 같은지 확인한다. �
 | PostgreSQL | 183 |
 | Spark | 102 |
 | Spark+PostgreSQL | 16 |
-| Kafka | 10 |
+| Kafka | 11 |
 | Spark+Kafka | 5 |
 
 | 뮤테이션 스크립트 | 항목 |

@@ -15,7 +15,8 @@ from __future__ import annotations
 
 from pathlib import PurePosixPath
 
-import pytest
+# pytest 는 아래 훅 안에서만 import 한다. scripts/test_inventory.py 가 LAYERS·layers_for 를 쓰는데,
+# CI hygiene job 에는 pytest 가 설치되지 않는다(D-312).
 
 LAYERS = ("unit", "contract", "integration", "spark", "e2e", "recovery", "api", "dashboard")
 
@@ -39,6 +40,8 @@ def layers_for(relpath: str) -> tuple[str, ...]:
 
 
 def pytest_collection_modifyitems(config, items):
+    import pytest
+
     root = config.rootpath
     for item in items:
         try:
