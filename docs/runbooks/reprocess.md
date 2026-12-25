@@ -67,6 +67,8 @@ touch data/gold_stage/_requests/<위 이름에서 .running 을 뺀 것>.cancel
 
 `reprocess` 의 첫 태스크(`plan`)는 3시간 넘게 `running`·`silver_built` 에 멈춘 행을 `failed` 로 바꾼다. `silver_published`·`gold_loaded` 에 3시간 넘게 멈춘 행이 있으면 새 재처리를 시작하지 않고 멈춘다. 위 표대로 정리한 뒤 다시 실행한다.
 
+돌발 표의 키가 줄었는데 Bronze 를 복사해 되살린 적이 있으면, 파일 수정 시각 때문에 빠졌을 수 있다. 재처리는 돌발 Bronze 를 수정 시각으로 좁혀 읽는다([ADR-0019](../adr/0019-load-memory-and-incident-read.md)). 6절의 수동 실행에서 `docker compose exec -e BRONZE_FULL_SCAN=1 gold-runner …` 로 전체를 읽고 비교한다.
+
 ## 4. 되돌리기
 
 재처리 하나(`reprocess_id`)를 되돌린다. 버전 폴더는 남아 있으므로 파일을 복사할 일이 없다.

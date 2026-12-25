@@ -13,7 +13,7 @@ import signal
 import subprocess
 import sys
 import time
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 import pytest
@@ -57,12 +57,18 @@ def bronze_df(spark, source, rows, *, start_offset=0, raw=None):
 def feed(spark, tmp_path, source, df, *, tag="a"):
     """df 를 Bronze 파일 sink 로 append 한다 (운영 Bronze 와 같은 _spark_metadata). tag 가 다르면 체크포인트가 다르다."""
     stage = tmp_path / f"stage_{tag}" / source
+    before = set((tmp_path / "bronze" / source).rglob("*.parquet"))
     df.write.mode("append").partitionBy("event_date").parquet(str(stage))
     q = (spark.readStream.schema(df.schema).parquet(str(stage))
          .writeStream.format("parquet").outputMode("append").partitionBy("event_date")
          .option("path", str(tmp_path / "bronze" / source)).option("checkpointLocation", str(tmp_path / f"bronze_ckpt_{tag}" / source))
          .trigger(availableNow=True).start())
     q.awaitTermination()
+    # 운영에서는 파일이 수집 직후에 써진다. 돌발은 수정 시각으로 골라 읽으므로(ADR-0019) 테스트 파일의 시각도 수집 시각에 맞춘다
+    last = df.agg(F.max(F.unix_timestamp("fetched_at"))).first()[0]
+    if last is not None:
+        for p in set((tmp_path / "bronze" / source).rglob("*.parquet")) - before:
+            os.utime(p, (last + 10, last + 10))
 
 
 def stream_silver(spark, cfg, source):
@@ -313,3 +319,41 @@ def test_rebuild_and_publish_while_streaming_query_runs(spark, tmp_path):
             logged.add(Path(json.loads(line)["path"]).name)
     assert on_disk == logged
     assert not any("silver_rebuild" in str(p) or "rebuild" in p.name for p in Path(cfg.checkpoint_root).rglob("*"))
+
+
+# ------------------------------------------------------------------ ADR-0019: 돌발 Bronze 를 수정 시각으로 좁힌다
+
+def _set_mtime(paths, iso: str):
+    t = datetime.fromisoformat(iso).timestamp()
+    for p in paths:
+        os.utime(p, (t, t))
+
+
+def test_incident_listing_reads_only_files_written_around_the_observed_days(spark, tmp_path, monkeypatch):
+    """관측일 D 의 행은 발생 날짜 폴더가 옛날이든 미래든 읽히고, D 보다 한참 전에 써진 파일은 열지 않는다."""
+    src = "seoul_incident"
+    cfg, rb = setup(tmp_path)
+    t = table_of(src)
+    seen = set()
+
+    def add(offset, key, occurred, fetched, written):
+        row = {"dedup_key": key, "event_time": occurred, "fetched_at": fetched, "ingest_id": key}
+        (bronze_df(spark, src, [row], start_offset=offset).coalesce(1).write.mode("append").partitionBy("event_date")
+         .parquet(str(tmp_path / "bronze" / src)))
+        new = set((tmp_path / "bronze" / src).rglob("*.parquet")) - seen
+        _set_mtime(new, written)
+        seen.update(new)
+
+    add(0, "long", at(0, day=1), at(10), at(20))                       # 이틀 전에 발생, D 에 관측
+    add(10, "planned", at(0, day=20), at(10), at(20))                  # D 에 관측했지만 발생 날짜는 뒤
+    add(20, "gone", at(0, day=1), at(10, day=1), at(20, day=1))        # D 와 무관한 옛 파일
+
+    out = rebuild(spark, cfg, rb, [t.name], "v1")["tables"][t.name]
+    got = sorted(r["ingest_id"] for r in spark.read.parquet(str(rb / t.name / "v1")).select("ingest_id").collect())
+    assert got == ["long", "planned"]
+    assert out["counts"]["files_listed"] < len(seen)
+
+    monkeypatch.setenv("BRONZE_FULL_SCAN", "1")
+    out = rebuild(spark, cfg, rb, [t.name], "v2")["tables"][t.name]
+    assert out["counts"]["files_listed"] == len(seen)
+    assert spark.read.parquet(str(rb / t.name / "v2")).count() == 2

@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import sys
 import time
-from datetime import date as _date, datetime, timedelta
+from datetime import date as _date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
 
@@ -28,6 +28,8 @@ from pyspark import StorageLevel
 from pyspark.sql import DataFrame, SparkSession, Window
 from pyspark.sql import functions as F
 
+from streaming.bronze_files import CLOCK_MARGIN, files_modified_between, full_scan
+from streaming.silver import bronze_schema
 from streaming.silver_config import SilverConfig, SilverTable, load_silver_tables, verify_since
 from streaming.silver_pointer import active_dates, load_build
 from streaming.silver_read import read_silver
@@ -154,6 +156,19 @@ def format_line(r: dict) -> str:
             f" | 비교 기준 fetched_at ≤ {r['cutoff']:%Y-%m-%d %H:%M:%S}Z" + _since_note(r))
 
 
+def read_bronze_window(spark: SparkSession, cfg: SilverConfig, table: SilverTable, since: Optional[datetime]) -> Optional[DataFrame]:
+    """검증할 Bronze. 돌발은 파티션으로 거를 수 없어서, 구간이 있으면 수정 시각이 구간 시작 이후인 파일만 읽는다(ADR-0019).
+    그런 파일이 하나도 없거나 구간이 없으면 전체를 읽는다."""
+    root = f"{cfg.bronze_root}/{table.source}"
+    if table.source == "seoul_incident" and since is not None and not full_scan():
+        lower = (since.replace(tzinfo=timezone.utc) if since.tzinfo is None else since) - CLOCK_MARGIN
+        paths = files_modified_between(root, lower.timestamp())
+        if paths:
+            return (spark.read.schema(bronze_schema(spark, table.source)).option("basePath", root)
+                    .option("ignoreCorruptFiles", "true").parquet(*paths))
+    return read_bronze(spark, root)
+
+
 def main() -> int:
     cfg = SilverConfig.from_env()
     since = verify_since()
@@ -165,7 +180,7 @@ def main() -> int:
     for t in load_silver_tables(cfg.config_dir):
         cache_used: list = []
         try:
-            b = read_bronze(spark, f"{cfg.bronze_root}/{t.source}")
+            b = read_bronze_window(spark, cfg, t, since)
             if b is None:
                 lines.append({"ok": True, "text": f"{t.name:<28} OK   Bronze 비어 있음"})
                 continue

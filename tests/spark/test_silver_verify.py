@@ -10,7 +10,7 @@ from pyspark.sql import functions as F  # noqa: E402
 from streaming import silver as S  # noqa: E402
 from streaming import silver_verify as V  # noqa: E402
 
-from test_silver import at, bronze, table_of  # noqa: E402
+from test_silver import at, bronze, cfg_for, table_of  # noqa: E402
 
 
 def rows(n, *, t0=0, prefix="k", ingest="c"):
@@ -218,3 +218,24 @@ def test_incident_bronze_is_not_pruned_by_event_date_because_old_incidents_keep_
     r = V.compare(b, silver_of(b, "seoul_incident"), t, since=datetime(2026, 11, 19, 15, 0, 0))
     assert r["ok"] and r["extra"] == 0 and r["missing"] == 0 and r["silver_rows"] == 3
     assert V.bronze_partition_col(t) is None and V.bronze_partition_col(table_of("bus_position")) == "event_date"
+
+
+def test_incident_window_reads_only_recently_written_bronze_files(spark, tmp_path):
+    """구간이 있으면 돌발 Bronze 는 파일 수정 시각으로 좁힌다(ADR-0019). 옛 발생 날짜 폴더의 새 파일은 남는다."""
+    import os
+    from datetime import datetime
+    t = table_of("seoul_incident")
+    cfg = cfg_for(tmp_path)
+    root = tmp_path / "bronze" / "seoul_incident"
+    seen = set()
+    for key, fetched, written in (("recent", at(10, day=20), at(20, day=20)), ("old", at(10, day=1), at(20, day=1))):
+        b = bronze(spark, "seoul_incident", [{"dedup_key": key, "event_time": at(0, day=3), "fetched_at": fetched, "ingest_id": key}])
+        b.write.mode("append").partitionBy("event_date").parquet(str(root))
+        new = set(root.rglob("*.parquet")) - seen
+        for p in new:
+            os.utime(p, (datetime.fromisoformat(written).timestamp(),) * 2)
+        seen |= new
+    keys = lambda df: sorted(r["ingest_id"] for r in df.select("ingest_id").collect())
+    assert keys(V.read_bronze_window(spark, cfg, t, datetime(2026, 11, 19, 15, 0, 0))) == ["recent"]
+    assert keys(V.read_bronze_window(spark, cfg, t, None)) == ["old", "recent"]
+    assert keys(V.read_bronze_window(spark, cfg, t, datetime(2026, 11, 25))) == ["old", "recent"]     # 새 파일이 없으면 전체

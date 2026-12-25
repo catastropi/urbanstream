@@ -34,7 +34,7 @@ Airflow 는 Gold 적재, 마트 계산, DQ, 이상 탐지, 재처리를 예약�
 | 전달 | 토픽 7개(데이터 5, DLQ, audit), 보존 7일, 생산자는 멱등 + `acks=all` | 복제(단일 브로커) | `config/topics.yaml` |
 | Bronze | Kafka 메시지를 그대로 Parquet 으로. Kafka offset 과 원문을 같이 남긴다 | 중복 제거, 해석 실패 행 버리기(표시만) | `streaming/bronze*.py` |
 | Silver | 타입 변환, event time 워터마크, `dedup_key` 중복 제거, 좌표 변환(TM → WGS84), 이상값 표시(`dq_flags`) | 결측·0값 채우기 | `streaming/silver*.py` |
-| Gold | Spark 가 스테이징 Parquet 을 만들고 Python 로더가 PostgreSQL 에 적재. Star schema(dim·fact)와 마트 | 스트리밍 적재(시간 단위 배치) | `batch/`, `sql/` |
+| Gold | Spark 가 스테이징 Parquet 을 만들고 Python 로더가 PostgreSQL 에 적재. fact 표와 일부 dim, 마트 | 스트리밍 적재(시간 단위 배치) | `batch/`, `sql/` |
 | 품질·감시 | DQ 규칙, Bronze·Silver 행 수 대조, 이상 탐지, 소스·계층 상태, 알림 | 자동 수리 | `src/urbanstream/{dq,monitor,notify}`, `dags/` |
 | 서빙 | 읽기 전용 API, 대시보드 7개 화면, Tableau CSV | 쓰기, 실시간 값 | `api/`, `dashboard/` |
 

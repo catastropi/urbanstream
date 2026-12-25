@@ -1,6 +1,6 @@
 """Gold 적재 (호스트 Python): data/gold_stage/<표>/ Parquet → PostgreSQL.
 
-표마다 COPY → 임시 표 → INSERT … ON CONFLICT. 사실 표는 DO NOTHING(불변), 기상·감사는 DO UPDATE(나중에 값이 채워질 수 있음).
+표마다 COPY → 임시 표 → INSERT … ON CONFLICT. 스테이징은 BATCH_ROWS 행씩 읽어 COPY 로 흘려보낸다(ADR-0019). 사실 표는 DO NOTHING(불변), 기상·감사는 DO UPDATE(나중에 값이 채워질 수 있음).
 돌발 수명은 스테이징이 '시작일-1 ~ 종료일'의 관측만으로 계산하므로(gold_stage 머리말) 덮어쓰지 않고 기존 행과 합친다(EPISODE_MERGE).
 같은 스테이징을 두 번 적재해도 행이 늘지 않는다. 실행 기록은 ops.load_run. 날짜 범위는 스테이징 manifest 의 것을 기록한다.
 
@@ -14,6 +14,7 @@ mode="replace" (재처리 경로 전용, ADR-0015): 날짜 범위 d0~d1 의 교�
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import sys
 from dataclasses import dataclass
@@ -101,29 +102,34 @@ SPECS: tuple[TableSpec, ...] = (
 REPLACEABLE: dict[str, str] = {"traffic_speed": "event_date", "bus_position": "event_date", "bus_arrival": "event_date",
                                "incident_observation": "observed_date", "weather_obs": "event_date"}
 LOCK_KEY = "urbanstream.gold_load"
+BATCH_ROWS = 10_000            # 로더가 한 번에 메모리에 두는 행 수 (ADR-0019)
 
 
 class ReplaceGuardError(RuntimeError):
     """범위 교체를 하면 안 되는 상태 (빈 스테이징, 범위 불일치)."""
 
 
-def _read_rows(path: Path):
+def _read_batches(path: Path):
+    """스테이징 폴더를 BATCH_ROWS 행씩 읽어 (열 이름, 행 목록)을 낸다. 표 전체를 파이썬 객체로 만들지 않는다 (ADR-0019).
+    열 순서는 첫 파일을 따른다. 행이 없는 파일은 건너뛴다."""
     import pyarrow.parquet as pq
-    if not path.exists() or not any(path.glob("*.parquet")):
-        return [], []
-    tbl = pq.read_table(str(path))
-    cols = tbl.column_names
-    data = tbl.to_pydict()
-    rows = []
-    for i in range(tbl.num_rows):
-        row = []
-        for c in cols:
-            v = data[c][i]
-            if isinstance(v, datetime) and v.tzinfo is None:
-                v = v.replace(tzinfo=timezone.utc)          # 스테이징은 UTC 로 쓴다
-            row.append(v)
-        rows.append(tuple(row))
-    return cols, rows
+    if not path.exists():
+        return
+    cols = None
+    for f in sorted(path.glob("*.parquet")):
+        if f.name.startswith((".", "_")):
+            continue
+        with pq.ParquetFile(str(f)) as pf:
+            if cols is None:
+                cols = pf.schema_arrow.names
+            for batch in pf.iter_batches(batch_size=BATCH_ROWS, columns=cols):
+                data = [batch.column(c).to_pylist() for c in cols]
+                rows = []
+                for row in zip(*data):
+                    rows.append(tuple(v.replace(tzinfo=timezone.utc)          # 스테이징은 UTC 로 쓴다
+                                      if isinstance(v, datetime) and v.tzinfo is None else v for v in row))
+                if rows:
+                    yield cols, rows
 
 
 def _lock(conn) -> None:
@@ -133,15 +139,20 @@ def _lock(conn) -> None:
 def load_table(conn, spec: TableSpec, stage: Path, *, conflict: bool = True) -> int:
     """스테이징 → 한 표. 반환값 = 스테이징 행 수 (실제 새로 들어간 수는 아님).
     conflict=False 는 범위를 방금 지운 뒤에 쓴다: 충돌 절이 없어서 키가 범위 밖에 이미 있으면 PK 오류로 크게 실패한다."""
-    cols, rows = _read_rows(stage / spec.name)
-    if not rows:
+    batches = _read_batches(stage / spec.name)
+    first = next(batches, None)
+    if first is None:
         return 0
+    cols = first[0]
+    loaded = 0
     col_list = ", ".join(cols)
     with conn.cursor() as cur:
         cur.execute(f"CREATE TEMP TABLE _stg ON COMMIT DROP AS SELECT {col_list} FROM {spec.target} WITH NO DATA")
         with cur.copy(f"COPY _stg ({col_list}) FROM STDIN") as cp:
-            for r in rows:
-                cp.write_row(r)
+            for _, rows in itertools.chain((first,), batches):
+                for r in rows:
+                    cp.write_row(r)
+                loaded += len(rows)
         insert_cols = col_list + (f", {spec.geom}" if spec.geom else "")
         select = col_list + (", CASE WHEN lon IS NOT NULL AND lat IS NOT NULL THEN ST_SetSRID(ST_MakePoint(lon, lat), 4326) END"
                              if spec.geom else "")
@@ -158,7 +169,7 @@ def load_table(conn, spec: TableSpec, stage: Path, *, conflict: bool = True) -> 
         if spec.after:
             cur.execute(spec.after)
         cur.execute("DROP TABLE _stg")
-    return len(rows)
+    return loaded
 
 
 def _staged_rows(stage: Path, name: str) -> int:

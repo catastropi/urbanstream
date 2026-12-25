@@ -26,3 +26,10 @@
 - 서울 API 일일 호출 한도 1,000 은 **가정**이다(`budget_basis: unknown`).
 - 개발 환경는 PostgreSQL 16 / PostGIS 3.4, Mac 은 17 / 3.6 → 버전 차이는 Mac 에서 `migrate.py` 한 번으로 확인(검증 전).
 - 링크 지오메트리는 LINK_VERTEX_2025(EPSG:5181)에서 오며 파일은 git 에 넣지 않는다(공공누리 1유형, `data/reference/`).
+
+## 4. 모델 이름과 dim 범위 (2026-12-25)
+
+처음 문서는 이 모델을 star schema 라고 불렀다. 실제 구조는 fact 표와 dim 3개(`dim_link`, `dim_date`, `dim_weather_category`), 마트다.
+fact 에 날짜 키가 없고(`event_date` 열만), 노선·정류장·차량 dim 과 FK 가 없다. 그래서 이름을 "fact 표와 일부 dim, 마트"로 고쳤다.
+
+`dim_route`, `dim_station`, `date_key` 는 더하지 않는다. 그것을 쓰는 화면이나 질의가 아직 없어서 적재와 마이그레이션만 늘어난다. 필요한 질의가 생기면 새 마이그레이션으로 더한다.

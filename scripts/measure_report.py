@@ -140,19 +140,23 @@ def m7_verdicts(rows: list[dict], cfg: dict) -> list[dict]:
 
 
 def m2_decision(active: list[dict], cfg: dict) -> dict:
-    """M-2(배치 COPY) 조건: 10× 로더 최대 메모리 > 기준 또는 5×→10× 적재 시간비 > 기준."""
+    """M-2(배치 COPY) 조건: 10× 로더 최대 메모리 > 기준 또는 5×→10× 적재 시간비 > 기준.
+    5× 에서 이미 메모리 기준을 넘으면 10× 없이도 '넘음'이다."""
     load = {str(r["scale"]): r for r in active if r["item"] == "m6_synth_load" and r["valid_n"]}
     d = cfg["decide"]
     r5, r10 = load.get("5"), load.get("10")
+    mem5 = r5["max_mem_mib"] if r5 else None
     mem10 = r10["max_mem_mib"] if r10 else None
     ratio = round(r10["median_sec"] / r5["median_sec"], 2) if r5 and r10 and r5["median_sec"] else None
-    if r10 is None or r5 is None:
+    if (mem5 or 0) > d["m2_loader_peak_mib"]:
+        verdict = "조건 넘음: 배치 COPY 로 바꾼다"
+    elif r10 is None or r5 is None:
         verdict = "측정 부족"
     elif (mem10 or 0) > d["m2_loader_peak_mib"] or (ratio or 0) > d["m2_time_ratio_5_to_10"]:
         verdict = "조건 넘음: 배치 COPY 로 바꾼다"
     else:
         verdict = "조건 안 넘음: 지금 구조로 충분"
-    return {"loader_peak_10x_mib": mem10, "time_ratio_5_to_10": ratio, "verdict": verdict}
+    return {"loader_peak_5x_mib": mem5, "loader_peak_10x_mib": mem10, "time_ratio_5_to_10": ratio, "verdict": verdict}
 
 
 # ------------------------------------------------------------------ 수동 측정 (표본)
@@ -412,7 +416,7 @@ def build(cfg: dict, root: Path = ROOT, *, storage: bool = False, since: Optiona
             ("copy_range", "사본 범위"), ("ratio", "사본/원본"), ("verdict", "판정"), ("meets_h5", "compaction 설계 조건")]))
         h5 = [r for r in m7 if r.get("meets_h5")]
         doc = replace_section(doc, "decide", "\n".join([
-            f"- M-2 배치 COPY: 10× 로더 최대 메모리 {dec['loader_peak_10x_mib']} MiB (기준 {cfg['decide']['m2_loader_peak_mib']}), "
+            f"- M-2 배치 COPY: 로더 최대 메모리 5× {dec['loader_peak_5x_mib']} MiB · 10× {dec['loader_peak_10x_mib']} MiB (기준 {cfg['decide']['m2_loader_peak_mib']}), "
             f"5×→10× 적재 시간비 {dec['time_ratio_5_to_10']} (기준 {cfg['decide']['m2_time_ratio_5_to_10']}) → {dec['verdict']}",
             "- H-5 compaction: " + ("측정 부족" if not m7 else ("조건 넘음: compaction 을 따로 설계한다" if h5
                                                                else f"조건 안 넘음(읽기 시간 {int(cfg['decide']['h5_min_read_cut'] * 100)}% 이상 줄지 않음)"))]))

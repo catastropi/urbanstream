@@ -41,6 +41,7 @@
 | [0016](adr/0016-performance-measurement.md) | 성능·규모 측정(실제와 합성 분리, 안전장치) |
 | [0017](adr/0017-recovery-automation.md) | 복구 자동화와 장애 훈련 |
 | [0018](adr/0018-test-inventory-and-mutation.md) | 테스트 숫자 자동화, 데이터 로직 뮤테이션, 린트, 작업 흔적 검사 |
+| [0019](adr/0019-load-memory-and-incident-read.md) | Gold 적재를 나눠 읽기, 돌발 Bronze 를 수정 시각으로 좁히기 |
 
 ## 런북
 

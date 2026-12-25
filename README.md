@@ -18,7 +18,7 @@
 | 전달 | Kafka(KRaft 단일 브로커) 토픽 7개, 호출마다 결과를 남기는 audit 토픽 | `config/topics.yaml` |
 | Bronze | Kafka 메시지를 그대로 Parquet 으로 보존 | `streaming/bronze*.py` |
 | Silver | 타입 변환, event time 워터마크, `dedup_key` 중복 제거, 좌표 변환, 이상값 표시 | `streaming/silver*.py` |
-| Gold | Spark 배치가 스테이징 Parquet 을 만들고 Python 로더가 PostgreSQL 에 적재. Star schema 와 마트 | `batch/`, `sql/` |
+| Gold | Spark 배치가 스테이징 Parquet 을 만들고 Python 로더가 PostgreSQL 에 적재. fact 표와 일부 dim, 마트 | `batch/`, `sql/` |
 | 오케스트레이션 | Airflow DAG 12개(Gold 적재, 혼잡 기준선, 돌발 영향, 날씨·교통, DQ, 이상 탐지, 재처리 등) | `dags/` |
 | 품질·감시 | DQ 규칙 24개, Bronze·Silver 행 수 대조, 이상 탐지, 소스·계층 상태 감시, 웹훅 알림 | `src/urbanstream/{dq,monitor,notify}` |
 | 서빙 | FastAPI 엔드포인트 25개, 대시보드 7개 화면, Tableau 용 CSV | `api/`, `dashboard/` |
@@ -94,7 +94,7 @@ Azure 에 올렸던 서빙 계층에서 캡처했다. 11-12 스냅샷이라 실�
 
 ## 테스트
 
-<!-- tests:readme:start -->테스트 함수 984개(파일 93개, 파라미터 확장 전): unit 533, contract 50, integration 93, spark 123, e2e 4, recovery 47, api 59, dashboard 75. 뮤테이션 테스트는 데이터 로직 27건, API 30건, 대시보드 33건, CI 설정 65건. 실행 결과와 환경은 [docs/testing.md](docs/testing.md)<!-- tests:readme:end -->
+<!-- tests:readme:start -->테스트 함수 993개(파일 95개, 파라미터 확장 전): unit 537, contract 50, integration 96, spark 125, e2e 4, recovery 47, api 59, dashboard 75. 뮤테이션 테스트는 데이터 로직 27건, API 30건, 대시보드 33건, CI 설정 65건. 실행 결과와 환경은 [docs/testing.md](docs/testing.md)<!-- tests:readme:end -->
 
 숫자는 `scripts/test_inventory.py` 가 코드에서 세어 쓰고 CI 가 코드와 같은지 확인한다. 데이터 로직(재처리, 중복 제거, 적재, DQ, 증분, 잠금)을 한 곳씩 망가뜨리는 뮤테이션 테스트를 처음 돌렸을 때 2건을 테스트가 잡지 못해 보강했다.
 

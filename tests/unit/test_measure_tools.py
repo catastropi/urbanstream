@@ -317,6 +317,10 @@ def test_m2_decision_uses_memory_and_time_ratio():
     act = REP.active_summary([_row("m6_synth_load", 10, scale=5), _row("m6_synth_load", 15, scale=10, mem=600 * mib)], CFG)
     assert REP.m2_decision(act, CFG)["verdict"].startswith("조건 넘음")
     assert REP.m2_decision([], CFG)["verdict"] == "측정 부족"
+    act = REP.active_summary([_row("m6_synth_load", 10, scale=5, mem=600 * mib)], CFG)      # 10× 를 생략해도 판정이 난다
+    assert REP.m2_decision(act, CFG)["verdict"].startswith("조건 넘음")
+    act = REP.active_summary([_row("m6_synth_load", 10, scale=5, mem=300 * mib)], CFG)
+    assert REP.m2_decision(act, CFG)["verdict"] == "측정 부족"
 
 
 def test_coverage_marks_days_with_short_gaps_as_full():

@@ -35,6 +35,7 @@ if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
 from streaming import silver_pointer as P  # noqa: E402
+from streaming.bronze_files import files_modified_between, full_scan, window_for_days  # noqa: E402
 
 READ_MODES = ("listing", "sink_log")
 DEFAULT_REBUILD_ROOT = "/data/silver_rebuild"
@@ -52,18 +53,19 @@ def config_sha(config_dir: str) -> str:
 # ------------------------------------------------------------------ 입력 (Bronze)
 
 def bronze_dirs(bronze_root: str, source: str, days: list[date], *, incident: bool) -> list[str]:
-    """읽을 Bronze 파티션 폴더. 돌발은 Bronze 파티션(발생 날짜)과 Silver 파티션(관측 날짜)이 달라서 마지막 날 이전의 모든 폴더를 본다."""
+    """읽을 Bronze 파티션 폴더. 돌발은 Bronze 파티션(발생 날짜)과 Silver 파티션(관측 날짜)이 달라서 모든 폴더가 대상이다
+    (예고된 돌발은 발생 날짜가 관측 날짜보다 뒤다)."""
     root = Path(bronze_root) / source
     if not root.is_dir():
         return []
     if incident:
-        last = max(days).isoformat()
-        return sorted(str(p) for p in root.glob("event_date=*") if p.is_dir() and p.name.split("=", 1)[1] <= last)
+        return sorted(str(p) for p in root.glob("event_date=*") if p.is_dir())
     return [str(root / f"event_date={d.isoformat()}") for d in days if (root / f"event_date={d.isoformat()}").is_dir()]
 
 
 def read_input(spark, cfg, table, days: list[date], mode: str):
-    """(Bronze DataFrame | None, 파일 통계). listing = 파티션 폴더 직접 나열(sink 로그 밖 파일도 봄, D-258), sink_log = 루트 읽기(스트리밍과 같은 시야)."""
+    """(Bronze DataFrame | None, 파일 통계). listing = 파티션 폴더 직접 나열(sink 로그 밖 파일도 봄, D-258), sink_log = 루트 읽기(스트리밍과 같은 시야).
+    돌발의 listing 은 수정 시각으로 파일을 좁힌다(streaming/bronze_files, ADR-0019)."""
     from pyspark.sql import functions as F
     from streaming.silver import bronze_schema
     from streaming.verify_bronze import read_bronze
@@ -71,16 +73,22 @@ def read_input(spark, cfg, table, days: list[date], mode: str):
     stats = {"bronze_read_mode": mode, "files_listed": None}
     if mode == "listing":
         dirs = bronze_dirs(cfg.bronze_root, table.source, days, incident=incident)
-        if not dirs:
+        if incident and not full_scan():
+            paths = files_modified_between(Path(cfg.bronze_root) / table.source, *window_for_days(days))
+            stats["files_listed"] = len(paths)
+        else:
+            paths = dirs
+            stats["files_listed"] = sum(1 for d in dirs for _ in Path(d).glob("*.parquet"))
+        if not paths:
             return None, stats
-        stats["files_listed"] = sum(1 for d in dirs for _ in Path(d).glob("*.parquet"))
         df = (spark.read.schema(bronze_schema(spark, table.source)).option("basePath", f"{cfg.bronze_root}/{table.source}")
-              .option("ignoreCorruptFiles", "true").parquet(*dirs))
+              .option("ignoreCorruptFiles", "true").parquet(*paths))
     elif mode == "sink_log":
         df = read_bronze(spark, f"{cfg.bronze_root}/{table.source}")
         if df is None:
             return None, stats
-        df = df.filter(F.col("event_date") <= F.lit(max(days))) if incident else df.filter(F.col("event_date").isin(days))
+        if not incident:
+            df = df.filter(F.col("event_date").isin(days))
     else:
         raise ValueError(f"bronze_read_mode 는 {READ_MODES} 중 하나: {mode!r}")
     return df, stats

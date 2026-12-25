@@ -184,3 +184,41 @@ def test_loads_wait_for_each_other(pg, tmp_path):
     finally:
         holder.close()
     assert traffic_rows(pg) == [("b", 20.0, D)]
+
+
+# ------------------------------------------------------------------ ADR-0019: 나눠 읽기
+
+def _stage_files(stage: Path, parts: list[list[tuple]]) -> Path:
+    for i, rows in enumerate(parts):
+        stage_traffic(stage / f"_one{i}", rows)
+        (stage / "traffic_speed").mkdir(parents=True, exist_ok=True)
+        if rows:
+            (stage / f"_one{i}" / "traffic_speed" / "part-0.parquet").rename(stage / "traffic_speed" / f"part-{i}.parquet")
+    (stage / "manifest.json").write_text(json.dumps({"date_from": D.isoformat(), "date_to": D.isoformat()}))
+    return stage
+
+
+@pytest.mark.parametrize("batch_rows", [1, 2, 3, 10_000])
+def test_load_reads_every_file_and_batch_boundary(pg, tmp_path, monkeypatch, batch_rows):
+    monkeypatch.setattr(L, "BATCH_ROWS", batch_rows)
+    parts = [[("a", 10, D), ("b", 11, D), ("c", 12, D)], [("d", 13, D), ("e", 14, D)]]
+    out = L.load_all(pg, _stage_files(tmp_path / "s", parts))
+    assert out["row_counts"]["traffic_speed"] == 5
+    assert traffic_rows(pg) == [(k, float(v), D) for p in parts for k, v, _ in p]
+    got = pg.execute("SELECT event_time, fetched_at, dq_flags FROM fact.traffic_speed WHERE dedup_key='b'").fetchone()
+    assert got == (T0 + timedelta(minutes=1), T0 + timedelta(minutes=1, seconds=5), [])
+
+
+def test_load_treats_naive_stage_timestamps_as_utc(pg, tmp_path):
+    """Spark 가 쓴 스테이징 시각은 시간대 표시가 없다 (INT96). UTC 로 읽어야 한다."""
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    stage = stage_traffic(tmp_path / "s", [("a", 10, D)])
+    f = stage / "traffic_speed" / "part-0.parquet"
+    t = pq.read_table(f)
+    for c in ("event_time", "fetched_at"):
+        t = t.set_column(t.column_names.index(c), c, t.column(c).cast(pa.timestamp("us")))
+    pq.write_table(t, f, use_deprecated_int96_timestamps=True)
+    pg.execute("SET timezone = 'Asia/Seoul'")
+    L.load_all(pg, stage)
+    assert pg.execute("SELECT event_time FROM fact.traffic_speed").fetchone()[0] == T0
