@@ -522,7 +522,8 @@ def compact_partition(src_dir: Path, dst_dir: Path, *, meta: dict) -> dict:
         t = pa.concat_tables(tables, promote_options="permissive")
         md = dict(t.schema.metadata or {})
         md.update({b"urbanstream.measure_copy": b"true", **{k.encode(): str(v).encode() for k, v in meta.items()}})
-        pq.write_table(t.replace_schema_metadata(md), str(dst_dir / f"part-{h}-copy.parquet"), compression="snappy")
+        pq.write_table(t.replace_schema_metadata(md), str(dst_dir / f"part-{h}-copy.parquet"), compression="snappy",
+                       use_deprecated_int96_timestamps=True)
         n_out += 1
         rows += t.num_rows
     return {"files_in": len(files), "files_out": n_out, "rows": rows, "skipped": skipped}
@@ -644,7 +645,7 @@ def cmd_watch(cfg: dict, a: argparse.Namespace) -> int:
 
 # ------------------------------------------------------------------ M8 API
 
-API_ENDPOINTS = ["/traffic/current", "/incidents/active", "/pipeline/health"]
+API_ENDPOINTS = ["/v1/traffic/current", "/v1/incidents/active", "/v1/pipeline/health"]
 
 
 def cmd_api(cfg: dict, a: argparse.Namespace) -> int:

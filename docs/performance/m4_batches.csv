@@ -1,0 +1,6 @@
+kind,dag,incremental,runs,failed,median_sec,p90_sec,max_sec
+gold_stage,gold_daily,True,45,0,25.1,40.3,189.0
+gold_stage,gold_intraday,True,492,1,40.2,80.5,295.1
+silver_publish,silver_publish:reprocess_publish_2026-12-07,False,3,0,0.2,0.2,0.2
+silver_rebuild,silver_rebuild:reprocess_rebuild_2026-12-07,False,3,0,312.6,1275.6,1516.4
+silver_verify,silver_verify:silver_reconcile_daily,False,28,1,593.3,979.1,1431.6

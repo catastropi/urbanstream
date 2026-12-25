@@ -1,0 +1,3 @@
+item,input_date,original_n,original_median,original_range,copy_n,copy_median,copy_range,ratio,verdict,meets_h5
+m7_build,2026-12-07,7,357.1,319.8~571.8,3,116.1,85.0~135.0,0.325,빨라졌다,True
+m7_verify,2026-12-07,0,,None~None,1,94.0,94.0~94.0,,측정 부족,

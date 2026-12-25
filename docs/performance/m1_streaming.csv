@@ -1,0 +1,13 @@
+layer,query,days,full_days,batches,daily_median_median,batch_p90,batch_max,over_trigger_pct
+bronze,audit,28,9,19991,1.93,4.99,14370.01,0.04
+bronze,bus_arrival,26,9,11782,3.54,7.03,129.92,0.05
+bronze,bus_position,28,9,11820,3.35,6.97,15083.0,0.04
+bronze,dlq,9,5,51,2.02,3.83,8.56,0.0
+bronze,kma_ncst,28,9,377,3.14,6.45,109.89,0.53
+bronze,seoul_incident,28,9,10681,2.8,5.78,15029.4,0.03
+bronze,seoul_traffic,28,9,9046,2.56,5.16,14369.21,0.03
+silver,silver_bus_arrival,28,9,17683,2.96,8.49,96595.69,0.05
+silver,silver_bus_position,28,9,17699,3.03,8.29,14965.76,0.07
+silver,silver_incident_observation,28,9,21101,2.54,7.61,169.89,0.05
+silver,silver_traffic_speed,28,9,14527,2.57,6.45,15888.16,0.06
+silver,silver_weather,28,9,753,3.48,7.5,38.45,0.0

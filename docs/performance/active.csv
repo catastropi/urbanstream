@@ -1,0 +1,14 @@
+item,data,scale,variant,endpoint,valid_n,invalid_n,median_sec,min_sec,max_sec,median_mem_mib,max_mem_mib,slow_first,input,dates,env_files,notes
+m6_synth_load,합성,5,,,3,0,41.09,35.61,41.28,839.46,851.48,False,2026-01-05 행 693266 파일 5744,2026-12-25,"env-20261225T120118.json,env-20261225T120417.json",
+m6_synth_silver,합성,5,,,3,0,251.8,236.2,259.7,1536.0,1536.0,False,2026-01-05 행 693266 파일 5744,2026-12-20,"env-20261220T155543.json,env-20261220T175812.json,env-20261220T185456.json,env-20261220T205856.json",
+m6_synth_stage,합성,5,,,5,0,52.8,46.5,86.7,1369.22,1383.96,False,2026-01-05 행 693266 파일 5744,2026-12-24,env-20261224T195345.json,
+m7_build,실제,,original,,7,0,357.1,319.8,571.8,1535.99,1536.0,False,2026-12-07 행  파일,"2026-12-11,2026-12-14,2026-12-19","env-20261211T185040.json,env-20261214T164445.json,env-20261219T214631.json",
+m7_build,실제 사본,,copy,,3,2,116.1,85.0,135.0,1535.99,1536.0,False,2026-12-07 행  파일,"2026-12-11,2026-12-14,2026-12-19","env-20261211T185040.json,env-20261214T164445.json,env-20261219T214631.json",failed
+m7_verify,실제,,original,,0,1,,,,,,False,2026-12-07 행  파일,2026-12-19,env-20261219T224353.json,failed
+m7_verify,실제 사본,,copy,,1,0,94.0,94.0,94.0,1535.97,1535.97,False,2026-12-07 행  파일,2026-12-19,env-20261219T224353.json,
+m8_api,실제,,,/incidents/active,0,1,,,,,,False,행  파일,2026-12-11,env-20261211T165901.json,응답 {404}
+m8_api,실제,,,/pipeline/health,0,1,,,,,,False,행  파일,2026-12-11,env-20261211T165901.json,응답 {404}
+m8_api,실제,,,/traffic/current,0,1,,,,,,False,행  파일,2026-12-11,env-20261211T165901.json,응답 {404}
+m8_api,실제,,,/v1/incidents/active,20,0,0.02,0.01,0.05,,,False,행  파일,2026-12-25,env-20261225T134526.json,
+m8_api,실제,,,/v1/pipeline/health,20,0,0.01,0.01,0.13,,,False,행  파일,2026-12-25,env-20261225T134526.json,
+m8_api,실제,,,/v1/traffic/current,20,0,0.02,0.01,0.04,,,False,행  파일,2026-12-25,env-20261225T134526.json,
