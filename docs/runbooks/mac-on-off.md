@@ -190,7 +190,7 @@ python scripts/host_watch.py --status
 
 ## 3. 켠 뒤 알아둘 것
 - **켠 뒤 무엇이 문제인지 모르겠으면 `python scripts/recover.py diagnose`** (읽기만 한다. 문제마다 다음에 칠 명령을 보여 준다). 2-A 의 켜는 순서를 한 번에 하려면 `python scripts/recover.py resume`. 증상별 표는 `docs/runbooks/recovery.md`.
-- **Airflow 는 꺼진 동안 못 돈 실행을 따라잡지 않는다.** 모든 DAG 가 `catchup=False` — 꺼져 있던 시간대의 Gold·마트는 비어 있다. 필요하면 `backfill` DAG 로 수동 보충([airflow.md](airflow.md) 3절).
+- **Airflow 는 꺼진 동안 못 돈 실행을 따라잡지 않는다.** 모든 DAG 가 `catchup=False`: 꺼져 있던 시간대의 Gold·마트는 비어 있다. 필요하면 `backfill` DAG 로 수동 보충([airflow.md](airflow.md) 3절).
 - **켠 직후 몇 분은 Discord 에 적재 정체·소스 down 알림이 올 수 있다.** 보통 곧 "해소" 가 따라온다. 20~30분 지나도 해소가 안 오면 `scripts/stack.sh logs spark-bronze` 등으로 본다.
 - DAG 일시정지 상태는 Airflow DB(볼륨)에 남는다 [추정]. Airflow UI(http://127.0.0.1:8080)에서 DAG 가 켜져 있는지 한 번 본다.
 - **Docker Desktop·Mac 재시작 후 컨테이너는 자동으로 켜지지 않는다**(재시작 정책이 `on-failure`, D-214). 위 2번(보통 2-A)을 다시 한다.

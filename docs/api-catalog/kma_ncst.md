@@ -1,4 +1,4 @@
-# kma_ncst — 기상청 초단기실황
+# kma_ncst: 기상청 초단기실황
 
 계약: `weather_observation_v1` · 파서: `src/urbanstream/contracts/weather.py` · 샘플: `tests/fixtures/recorded/kma_ncst/`
 
@@ -6,7 +6,7 @@
 
 | 항목 | 내용 | 근거 |
 |---|---|---|
-| 공식명 | 기상청_단기예보 조회서비스 (data.go.kr) — 오퍼레이션 `getUltraSrtNcst` | 승인 목록 |
+| 공식명 | 기상청_단기예보 조회서비스 (data.go.kr): 오퍼레이션 `getUltraSrtNcst` | 승인 목록 |
 | 쓰이는 문제 | D 기상-교통 결합 (상관과 인과를 구분) | 처음 설계 |
 | 인증 | `DATA_GO_KR_KEY` | 호출 성공 |
 | 호출 | `http://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getUltraSrtNcst` + `serviceKey, pageNo, numOfRows, dataType=JSON, base_date, base_time, nx, ny` | 2026-10-28 15:09 PASS |
@@ -45,7 +45,7 @@
 | 정상 | `resultCode` = `00` | `ok` (item 없으면 `empty`) |
 | 그 밖의 `resultCode` | **미관측** | `unknown` (code/message 보존) |
 | 게이트웨이 오류 | `OpenAPI_ServiceResponse` JSON/XML | `no_service` 또는 `unknown` |
-| JSON 이 아닌 본문 | — | `malformed` |
+| JSON 이 아닌 본문 | - | `malformed` |
 
 JSON 요청이어도 인증 오류가 XML 로 올 수 있다는 점은 알려져 있으나 이 프로젝트에서는 관측하지 못했다. 파서는 둘 다 처리한다.
 
@@ -68,9 +68,9 @@ JSON 요청이어도 인증 오류가 XML 로 올 수 있다는 점은 알려져
 
 ## 측정 예정 / 미확인
 
-- [x] 정각 후 조회 가능 시각 — 5~6분 (2026-11-03). [ ] 다른 시간대·비 오는 날 재측정은 선택
+- [x] 정각 후 조회 가능 시각: 5~6분 (2026-11-03). [ ] 다른 시간대·비 오는 날 재측정은 선택
 - [ ] `resultCode 03`(NO_DATA)은 정시 직후의 정상 상태인데 파서는 `00` 이외를 `unknown` 으로 두어 수집기가 재시도 3회+DLQ+회로차단 실패로 처리한다 → 15분 여유로 회피 중. 개선 후보: 03 을 '아직 발표 전'(오류 아님)으로 분류
-- [ ] `RN1` 이 비 올 때 보내는 값의 모양 (`'강수없음'` 같은 문자열 여부) — 비 오는 날 1회 관측 필요. 파서는 숫자가 아니면 `value=None`, `value_raw` 보존
+- [ ] `RN1` 이 비 올 때 보내는 값의 모양 (`'강수없음'` 같은 문자열 여부): 비 오는 날 1회 관측 필요. 파서는 숫자가 아니면 `value=None`, `value_raw` 보존
 - [ ] 수집할 격자 범위 (1차는 60,127 하나)
 - [ ] 결측 표기 `-999` 가 실제로 오는지
 

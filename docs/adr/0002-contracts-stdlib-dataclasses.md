@@ -1,4 +1,4 @@
-# ADR-0002 — contracts 는 표준 라이브러리 dataclass 로 만든다
+# ADR-0002: contracts 는 표준 라이브러리 dataclass 로 만든다
 
 - 상태: 확정 (2026-11-02)
 

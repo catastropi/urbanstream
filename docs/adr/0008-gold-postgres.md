@@ -1,4 +1,4 @@
-# ADR-0008 — Gold(PostgreSQL) 설계 결정
+# ADR-0008: Gold(PostgreSQL) 설계 결정
 
 - 상태: 채택 (2026-11-04, 사용자 "전부 승인 + 앞뒤 단계 호환 점검" 지시 후).
 - 관련: ADR-0005(Bronze), ADR-0007(Silver), `docs/limitations.md`, `sql/`, `batch/`.

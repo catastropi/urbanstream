@@ -13,9 +13,9 @@ Airflow UI(http://127.0.0.1:8080) → `reprocess` → Trigger DAG w/ config. 처
 
 | 파라미터 | 뜻 | 기본 |
 |---|---|---|
-| `date_from`, `date_to` | KST 날짜, 양 끝 포함 | — |
+| `date_from`, `date_to` | KST 날짜, 양 끝 포함 | - |
 | `tables` | `all` 또는 쉼표로 구분한 Silver 표 (`silver_traffic_speed`, `silver_bus_position`, `silver_bus_arrival`, `silver_incident_observation`, `silver_weather`) | `all` |
-| `reason` | 왜 다시 만드는지. 비우면 실행되지 않는다 | — |
+| `reason` | 왜 다시 만드는지. 비우면 실행되지 않는다 | - |
 | `scope` | `silver`(Silver 만) / `silver_gold`(둘 다) / `gold`(지금 Silver 로 Gold 범위만 교체) | `silver_gold` |
 | `allow_shrink` | 재처리 결과 키가 지금 Silver 보다 적어도 게시한다. 규칙이 행을 빼는 것이 의도일 때만 | `false` |
 | `bronze_read_mode` | `listing`(파티션 폴더 직접 나열, sink 로그 밖 파일도 읽음) / `sink_log`(스트리밍과 같은 시야) | `listing` |

@@ -10,7 +10,7 @@ CI 의 hygiene job 이 `readme --check` 로 코드와 같은지 확인한다. �
 <!-- tests:testing:start -->
 | 계층 | 테스트 함수 |
 |---|---:|
-| unit | 537 |
+| unit | 543 |
 | contract | 50 |
 | integration | 96 |
 | spark | 125 |
@@ -18,13 +18,13 @@ CI 의 hygiene job 이 `readme --check` 로 코드와 같은지 확인한다. �
 | recovery | 47 |
 | api | 59 |
 | dashboard | 75 |
-| 합계 | 993 |
+| 합계 | 999 |
 
 `data` 표시가 붙은 테스트 55개는 위 계층에 이미 들어 있다(다시 분류한 것이라 합계에 더하지 않는다).
 
 | 필요한 것 (없으면 skip) | 테스트 함수 |
 |---|---:|
-| 없음 | 671 |
+| 없음 | 677 |
 | PostgreSQL | 186 |
 | Spark | 104 |
 | Spark+PostgreSQL | 16 |
@@ -84,6 +84,9 @@ CI 의 hygiene job 이 `readme --check` 로 코드와 같은지 확인한다. �
 
 | 날짜 | 어디서 | 명령 | 결과 | 비고 |
 |---|---|---|---|---|
+| 2026-12-25 | 클라우드 Linux, Python 3.11, pyspark 4.1.3, PostgreSQL 16 | 전체 pytest 후 실패 2건을 고치고 contract·unit 재실행, `mutation_data`, ruff, `doc_traces`, `ci_checks tracked` | 전체 1212 passed/2 failed/16 skipped → 고친 뒤 contract·unit 762 passed/2 skipped. mutation 27/27, 나머지 위반 0 | 실패 2건은 이번 문서·테스트 수정이 만든 것. Kafka 브로커·Airflow 가 필요한 테스트는 건너뜀 |
+| 2026-12-25 | 위 리허설 환경 | `rotate_secrets.py --apply`, `--restore` | 바꾼 뒤와 되돌린 뒤 모두 check 8/8, 새 키로 API 200 | Airflow 는 띄우지 않아 관리자 비밀번호 변경 단계는 확인하지 않았다 |
+| 2026-12-25 | 클라우드 Linux, Docker 29, 새 폴더에 복사한 저장소 | README 의 실행 순서(`init-env`, `up`, `create_topics`, `up-collector`, `up-silver`, `up-dashboard`, `check`) | check 8/8, 컨테이너 healthy, API·대시보드 HTTP 200 | 가짜 API 키. Airflow 이미지는 그 환경에서 Debian 패키지 서버가 막혀 빌드하지 못해 `up-airflow` 는 확인하지 않았다. 이미지 빌드에는 그 환경의 프록시 인증서를 더했다 |
 | 2026-11-28 | 클라우드 Linux, Python 3.12, PostgreSQL 16 + PostGIS 3, Spark 4.1.3 (local, Java 21) | `pytest -m "not spark"` + `pytest tests/spark` (Kafka 테스트 제외) | 1,059 passed / 3 skipped, Spark 151 passed / 6 skipped, 실패 0 | 적용본. PG 16 이라 CI(17)와 다르다 |
 | 2026-11-28 | 같은 환경 | `scripts/mutation_data.py` | 잡힘 27 / 못 잡음 0 | 보강 전 첫 실행은 25 / 2 |
 | 2026-11-28 | 같은 환경 | `scripts/mutation_api.py`, `scripts/mutation_dashboard.py` | 잡힘 30 / 30, 33 / 33 | |

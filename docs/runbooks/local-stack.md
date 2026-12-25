@@ -122,6 +122,24 @@ python -m batch.seed_dim_link data/reference/LINK_VERTEX_2025.xlsx
 
 `reset` 뒤에는 Kafka offset 이 0 부터 다시 시작하므로 Bronze 체크포인트와 맞지 않는다. Bronze 를 다시 켜기 전에 [streaming.md](streaming.md) 5절을 본다.
 
+### 내부 비밀 다시 만들기
+
+DB·Airflow·API 비밀을 새 값으로 바꾼다. 외부 API 키와 웹훅 URL 은 바꾸지 않는다. 컨테이너가 다시 만들어지므로 수집이 잠깐 끊긴다.
+
+```zsh
+python scripts/rotate_secrets.py --apply && scripts/stack.sh check
+```
+
+`.env` 백업이 `~/urbanstream-private/` 에 남는다. 중간에 멈추면 `python scripts/rotate_secrets.py --restore <백업 파일>`.
+
+### 제출용 ZIP 만들기
+
+커밋한 상태에서 만든다. git 이 추적하는 파일만 담고, `.env` 의 비밀 값이 들어 있는 파일이 있으면 만들지 않는다.
+
+```zsh
+python scripts/package_submission.py
+```
+
 ## 7. 막혔을 때
 
 | 증상 | 원인 | 할 일 |

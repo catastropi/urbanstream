@@ -66,19 +66,24 @@ Azure 에 올렸던 서빙 계층에서 캡처했다. 11-12 스냅샷이라 실�
 
 ## 규모와 측정값
 
-2026-11-03 ~ 11-18 동안 Mac 에서 돌린 결과다. 수집이 이어진 날은 16일 중 13일이고, 절전·Airflow 메모리 부족·장기 중단(11-12 17:05 ~ 11-16 10:30, 약 4일 17시간) 때문에 하루가 온전히 채워진 날은 11-04~06 사흘뿐이다. 그래서 하루 평균 대신 최댓값과 가동일수를 같이 적었다.
+2026-11-25 ~ 12-25 에 MacBook 한 대(Docker Desktop, CPU 4개)에서 수집을 켜 둔 채 잰 값이다. 절전과 종료 때문에 하루가 온전히 채워진 날은 30일 중 9일이라, 저장량은 그 9일의 중앙값이다. 전체 표와 조건은 [docs/performance.md](docs/performance.md), 방법은 [ADR-0016](docs/adr/0016-performance-measurement.md).
 
 | 항목 | 값 |
 |---|---|
-| Gold fact 누적 | 약 71.6만 행 (bus_arrival 58.7만, incident_observation 7.7만, bus_position 4.8만, traffic_speed 0.4만) |
-| 하루 최대 적재 | 134,802행 (11-04, 약 94행/분) |
-| 저장량 | PostgreSQL 322 MB, Bronze 833 MB, Silver 719 MB, raw 96 MB |
-| 수집 호출 | 소스 5종 합계 15,252건. 성공률은 4개 소스가 94~96%이고, 기상청은 발표 직후 `NO_DATA` 응답을 실패로 센 기간이 있어 73%로 낮게 나옴 |
-| Gold 적재 시간 | gold_intraday 평균 3초(최대 19초), gold_daily 평균 4초(최대 9초). 데이터가 작아서 나온 값이라 확장성의 근거는 아님 |
-| API 응답(로컬, 20회) | 중앙값 약 29 ms, 첫 호출 1.85초. 응답 캐시가 있고 `/v1/traffic/current` 하나만 측정 |
-| 수집 실측(11-03) | 호출 실패·재시도 0, 발행 수 = 레코드 수, 약 175건/분 |
+| 온전한 하루의 저장량 | Bronze 약 140 MiB(파일 약 7,300개), Silver 약 110 MiB(파일 약 9,100개) |
+| 스트리밍 마이크로배치 | p90 4~8.5초 (트리거 60초) |
+| 매시 Gold 스테이징(`gold_intraday`) | 492회 중 1회 실패, 중앙값 40초, p90 81초 |
+| API 응답(로컬, 20회) | 중앙값 13~21 ms (`/v1/traffic/current`, `/v1/incidents/active`, `/v1/pipeline/health`) |
+| 합성 5배 하루(693,266행) | Silver 빌드 252초, Gold 스테이징 53초, 적재 30~37초 |
 
-규모를 키운 합성 데이터 측정은 [ADR-0016](docs/adr/0016-performance-measurement.md)의 방법으로 따로 진행한다.
+측정에서 걸린 두 곳을 고치고 같은 조건으로 다시 쟀다([ADR-0019](docs/adr/0019-load-memory-and-incident-read.md)).
+
+| 고친 것 | 전 | 후 |
+|---|---|---|
+| Gold 로더 최대 메모리(합성 5배) | 851 MiB | 152~156 MiB |
+| 하루 재처리의 Silver 빌드(버스 위치·버스 도착·돌발, 결과 동일) | 1,527초 | 406초 |
+
+앞의 값은 3회, 재처리 시간은 전후 한 번씩 잰 것이다. 5배를 넘는 규모와 여러 대의 장비에서는 재지 않았다.
 
 ## 운영하며 겪은 장애
 
@@ -94,7 +99,7 @@ Azure 에 올렸던 서빙 계층에서 캡처했다. 11-12 스냅샷이라 실�
 
 ## 테스트
 
-<!-- tests:readme:start -->테스트 함수 993개(파일 95개, 파라미터 확장 전): unit 537, contract 50, integration 96, spark 125, e2e 4, recovery 47, api 59, dashboard 75. 뮤테이션 테스트는 데이터 로직 27건, API 30건, 대시보드 33건, CI 설정 65건. 실행 결과와 환경은 [docs/testing.md](docs/testing.md)<!-- tests:readme:end -->
+<!-- tests:readme:start -->테스트 함수 999개(파일 96개, 파라미터 확장 전): unit 543, contract 50, integration 96, spark 125, e2e 4, recovery 47, api 59, dashboard 75. 뮤테이션 테스트는 데이터 로직 27건, API 30건, 대시보드 33건, CI 설정 65건. 실행 결과와 환경은 [docs/testing.md](docs/testing.md)<!-- tests:readme:end -->
 
 숫자는 `scripts/test_inventory.py` 가 코드에서 세어 쓰고 CI 가 코드와 같은지 확인한다. 데이터 로직(재처리, 중복 제거, 적재, DQ, 증분, 잠금)을 한 곳씩 망가뜨리는 뮤테이션 테스트를 처음 돌렸을 때 2건을 테스트가 잡지 못해 보강했다.
 

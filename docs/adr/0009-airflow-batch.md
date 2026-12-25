@@ -1,4 +1,4 @@
-# ADR-0009 — Airflow + Spark 배치 설계 결정
+# ADR-0009: Airflow + Spark 배치 설계 결정
 
 - 상태: 채택 (2026-11-04). 요구 사항: 최대한 자동화하고 컨테이너는 효율적으로, 범위는 네 분석 범주에서 최대한 넓힌다.
 - 관련: ADR-0008(Gold), `batch/jobs.py`, `dags/`, `docker/airflow/Dockerfile`, `docs/runbooks/airflow.md`, `docs/limitations.md`.
@@ -9,10 +9,10 @@
 |---|---|---|---|
 | ① | **Airflow 3.3.0** (`apache/airflow:3.3.0-python3.12`, arm64 확인됨), **LocalExecutor**, 컨테이너 3개: `airflow-scheduler`, `airflow-apiserver`, `airflow-dag-processor`. compose profile `airflow`, 포트 127.0.0.1:8080 | 단일 머신·태스크 수가 적어 Celery/Redis/워커/트리거러는 메모리만 쓴다. 3개가 Airflow 3 의 필수 최소 구성(scheduler + API 서버 + DAG 프로세서) | `core` 만 켜면 안 뜬다(메모리). 알림·감독 DAG 도 같은 컨테이너에 추가 |
 | ② | **Spark 실행 = Airflow 이미지에 JDK + `pyspark==4.1.3`, `gold_stage` 를 서브프로세스로** (`python -m batch.gold_stage`, 비밀 없는 화이트리스트 환경). docker.sock 마운트(A)는 거절 | A 는 호스트 경로·권한·보안(컨테이너 탈출) 문제. B 는 컨테이너 한 개로 끝난다. 호출 지점을 `batch/jobs.py` 한 곳에 모아 나중에 DockerOperator 로 바꿀 수 있다 | 코드 무변경. `GOLD_STAGE_ROOT` 환경 변수만으로 실행마다 스테이징 폴더 분리 |
-| ③ | **메타데이터 DB = 같은 Postgres 안의 별도 DB `airflow` + 역할 `airflow`**. `scripts/db_bootstrap.py` 가 멱등 생성(CREATE DATABASE 는 `migrate.py` 의 파일별 트랜잭션에서 못 돌려 `sql/` 마이그레이션이 아님). 접속 권한은 `airflow` 역할만 | Postgres 컨테이너를 늘리지 않는다. 업무 스키마(dim/fact/mart/ops)와 섞이지 않는다 | — |
+| ③ | **메타데이터 DB = 같은 Postgres 안의 별도 DB `airflow` + 역할 `airflow`**. `scripts/db_bootstrap.py` 가 멱등 생성(CREATE DATABASE 는 `migrate.py` 의 파일별 트랜잭션에서 못 돌려 `sql/` 마이그레이션이 아님). 접속 권한은 `airflow` 역할만 | Postgres 컨테이너를 늘리지 않는다. 업무 스키마(dim/fact/mart/ops)와 섞이지 않는다 | - |
 | ④ | **Airflow 는 `gold_loader`(LOGIN, `gold_writer` 상속)로 업무 DB 에 접속**. 관리자 비밀번호·`env_file` 은 Airflow 컨테이너에 주지 않는다 | 최소 권한. 로그인 역할 비밀번호 문제를 일부 해소 | `api_reader` 는 별개 |
 | ⑤ | **윈도우는 KST 날짜 기준, 수렴형**: `gold_intraday`(매시 20분, 오늘), `gold_daily`(01:00, 어제~오늘 + `mart.refresh_all()`), `catchup=False`, `max_active_runs=1` | Mac 이 자서 실행을 놓쳐도 다음 실행이 같은 윈도우를 다시 처리해 메운다. 팩트 DO NOTHING·날씨/에피소드/감사 DO UPDATE 라 반복해도 같은 결과 | `gold_stage --from/--to`(KST 포함 구간) 인터페이스 그대로 |
-| ⑥ | **풀 `gold_io`(슬롯 1)**: 스테이징+적재는 한 번에 하나. 스케줄러 시작 때 `airflow pools set` | Spark JVM(힙 1g) 둘이 동시에 뜨면 스케줄러 컨테이너 한도 초과 | — |
+| ⑥ | **풀 `gold_io`(슬롯 1)**: 스테이징+적재는 한 번에 하나. 스케줄러 시작 때 `airflow pools set` | Spark JVM(힙 1g) 둘이 동시에 뜨면 스케줄러 컨테이너 한도 초과 | - |
 | ⑦ | **실행마다 스테이징 폴더 분리** `/data/gold_stage/<dag>__<run_id>__try<N>`, 성공 시 삭제·실패 시 보존, 72시간 지난 것은 `gold_daily` 가 정리. `cleanup_stage` 는 base 밖·심볼릭 링크 탈출·`__` 없는 이름을 거부 | 동시 실행·재시도가 서로의 Parquet 을 덮어쓰지 않는다. 지우기 사고 방지 | `GOLD_STAGE_ROOT` 만 사용 |
 | ⑧ | **검증 후 성공 처리**: manifest 날짜·생성 시각·`audit_available`·행 수 검사 → 적재 → DB 행 수 ≥ 스테이징 행 수 확인. `audit_available=false` 는 DAG 실패 | `absent_since` 가 전부 NULL 이 되는 조용한 오염 방지. 행 수 검증은 `row_counts`(스테이징 행)가 삽입 행이 아니라는 점을 보완 | DQ 가 같은 manifest 를 읽을 수 있다 |
 | ⑨ | **알림 인터페이스 고정**: `urbanstream.notify.send(level, title, body, dedup_key)`. 지금은 로그 + 비밀 마스킹 스텁, 모든 DAG 의 `on_failure_callback` 이 호출 | 이 시그니처 변경 없이 채널(슬랙 등)만 붙인다 | |
@@ -28,14 +28,14 @@
 
 > 2026-11-22 갱신: `backfill_from_raw` 와 팩트 범위 교체는 구현했다. 두 루트를 "합치는" 방식 대신 날짜마다 한쪽만 읽는 포인터 방식을 택했다. 결정과 이유는 ADR-0015.
 
-`backfill_from_raw`(Bronze→Silver 재생성, 출력은 별도 루트 `silver_backfill`, `gold_stage` 가 두 루트를 합침 — `_first_per_key` 가 중복 제거; 설계만), 보관 정리·Bronze 컴팩션(D-23/D-24; 위험: 전체 이력 에피소드 재계산 × 보관 삭제), `dq_report_daily`·`silver_reconcile_hourly`·`platform_supervisor`, `reference_data_sync`(공휴일 D-74, 포털 승인 필요), 팩트 "범위 교체" 재계산 모드(팩트는 DO NOTHING).
+`backfill_from_raw`(Bronze→Silver 재생성, 출력은 별도 루트 `silver_backfill`, `gold_stage` 가 두 루트를 합침: `_first_per_key` 가 중복 제거; 설계만), 보관 정리·Bronze 컴팩션(D-23/D-24; 위험: 전체 이력 에피소드 재계산 × 보관 삭제), `dq_report_daily`·`silver_reconcile_hourly`·`platform_supervisor`, `reference_data_sync`(공휴일 D-74, 포털 승인 필요), 팩트 "범위 교체" 재계산 모드(팩트는 DO NOTHING).
 
 ## 4. 검증 상태 (개발 환경 = 사실, Mac = 미확인)
 
 - 사실(개발 환경, Airflow 3.3.0 · Postgres 16/PostGIS · pyspark 4.1.3 · Java 21): 단위 테스트, DagBag 파싱, `airflow dags test` 로 `gold_intraday`·`gold_daily`·`backfill` 이 실제 Spark 서브프로세스·실제 적재까지 성공, 세 번 반복해도 행 수 불변(멱등), 스테이징 폴더 정리, 수동 실행의 `data_interval_end` 가 채워져 윈도우가 의도대로 계산됨. `db_bootstrap.py` 멱등·`gold_loader` 가 `airflow` DB 에 접속 불가.
 - 개발 환경에서 발견·수정: DAG `start_date`(처음 11-05)가 첫 수동 실행 날짜(11-04)보다 늦으면 Airflow 가 태스크 인스턴스를 만들지 않고 실행이 **아무것도 안 하고 '성공'** 으로 끝난다 → `start_date=2026-11-01`(`catchup=False` 라 과거 실행은 생기지 않음), 정책 테스트로 고정.
 - **미확인(Mac)**: 이미지 빌드(Debian 계열 가정, `default-jre-headless` 설치), FabAuthManager 포함 여부와 `users create`, Compose v2.10.2 의 `service_healthy` 연쇄, 스케줄러 컨테이너(Spark JVM 포함)의 실제 메모리, Docker VM 합계 여유, bind mount(uid 50000) 쓰기 권한, 실제 Silver 크기에서의 gold_stage 소요 시간, 예약 실행(`schedule`)과 KST 시간대 동작(개발 환경는 `dags test` 수동 실행만).
-- 메모리 계산: 한도 합계 = Postgres 0.75 + Kafka 1 + Bronze 1.5 + Silver 1.5 + Airflow 3 + 1 + 0.75 ≈ 9.5 GiB (Docker VM 약 10.7 GiB). 한도는 상한이지 사용량이 아니다 — 실측 후 조정.
+- 메모리 계산: 한도 합계 = Postgres 0.75 + Kafka 1 + Bronze 1.5 + Silver 1.5 + Airflow 3 + 1 + 0.75 ≈ 9.5 GiB (Docker VM 약 10.7 GiB). 한도는 상한이지 사용량이 아니다: 실측 후 조정.
 
 ## 5. 7b 결정 (2026-11-04 승인)
 
@@ -59,7 +59,7 @@
 |---|---|---|
 | ①'' | DAG 3개, 컨테이너 추가 없음(총 8 DAG): `incident_impact_finalize`(매일 03:00 KST), `weather_traffic_analysis`(매일 03:30 KST), `warehouse_maintenance`(일 04:00 KST). 앞의 둘은 SQL 만 쓰므로 `gold_io` 풀을 잡지 않는다 | Spark 를 쓰지 않는다(§2). 시각은 `bus_delay` 02:00 → `baseline_build` 일 02:30 다음 |
 | ②'' | **B**: 해제(`absent_since`)된 지 24시간 지난 에피소드만 **한 번 확정**(`mart.incident_impact`), 확정된 행은 다시 계산하지 않는다. 장기 돌발(`is_long_term`)은 제외하고 개수만 센다 | 다시 나타나는 돌발을 거르고, 확정 이후 에피소드 원본 삭제를 가능하게 함 |
-| ③'' | **B**: 연결은 ① 수집 링크와 `link_id` 일치 ② 아니면 수집 링크 300 m 이내(가장 가까운 것) ③ 없으면 `no_link` 행으로 남김. 영향 = 돌발 구간 속도 ÷ 같은 요일·시각 기준선 중앙값의 **중앙값**, 직전 60분과의 차이 `delta`. 구간 안 관측 3개 미만이면 `sufficient=false` | 수집 링크 4개라 연결률이 낮다 — 연결 건수를 같이 보여 주려고 `no_link` 도 저장 |
+| ③'' | **B**: 연결은 ① 수집 링크와 `link_id` 일치 ② 아니면 수집 링크 300 m 이내(가장 가까운 것) ③ 없으면 `no_link` 행으로 남김. 영향 = 돌발 구간 속도 ÷ 같은 요일·시각 기준선 중앙값의 **중앙값**, 직전 60분과의 차이 `delta`. 구간 안 관측 3개 미만이면 `sufficient=false` | 수집 링크 4개라 연결률이 낮다: 연결 건수를 같이 보여 주려고 `no_link` 도 저장 |
 | ④'' | **D**: `mart.weather_traffic_hourly`(링크 × KST 시각) = 속도 중앙값 ÷ 같은 요일·시각 기준선 + 같은 시각 날씨(rn1·pty·t1h) + 강수 등급(none / light <1 mm / moderate / heavy ≥10 mm / snow_mix). 뷰 `v_weather_effect` 는 등급별 분위수, 시간 수 20 미만이면 `insufficient` | 요일·시각으로 나눠 출퇴근 효과를 걸러 낸다. 연관이지 인과가 아님. 날씨 격자는 1개 |
 | ⑤'' | **창고 관리**: `ANALYZE`(소유자 권한 함수) → 표 크기·행 추정 기록(`ops.table_stats`) → `ops.load_run`·`ops.call_audit`·`table_stats` 180일 초과 삭제(실행 중 기록은 남김). **`VACUUM` 과 Bronze/Silver 파일 정리는 하지 않음** | `gold_writer` 는 소유자가 아님(D-110), Airflow 는 파일을 읽기 전용으로만 봄(D-21/D-113) |
 | ⑥'' | 마이그레이션 `sql/007_mart_7c.sql` 에서 표·뷰·함수와 GRANT 를 같이. 두 마트 DAG 는 시작 전 `require_recent_load`(36h), 두 함수는 **기준선 MV 가 한 번도 안 채워졌으면 명확한 오류로 멈춤** | 개발 환경에서 비어 있는 MV 를 만나 DB 오류가 나는 것을 발견해 추가 |
@@ -68,7 +68,7 @@
 
 **검증(개발 환경, 사실)**: 통합 테스트 6개(값·연결 방식·확정 규칙·불변·장기 제외·강수 등급·표본 부족·보관 삭제·권한·기준선 미충전), 뮤테이션 4건(확정 재계산 허용·비수집 링크 연결·장기 돌발 포함·눈 분류 제거) 모두 잡힘, 전체 274 passed / 2 skipped(Spark), `airflow dags test` 3개 성공(데이터는 비어 있어 배선만 확인).
 
-## 변경 (2026-11-20) — 결정 ② 의 Spark 실행 위치
+## 변경 (2026-11-20): 결정 ② 의 Spark 실행 위치
 
 **무엇이 바뀌었나.** Gold 스테이징의 Spark 는 이제 scheduler 컨테이너가 아니라 상주 컨테이너 `gold-runner`(spark-bronze 이미지)에서 돈다. Airflow 태스크는 `data/gold_stage/_requests/` 에 요청 파일을 남기고 결과 표시 파일(`.done`/`.failed`)을 기다린다. 규약은 `batch/stage_runner.py` 머리말.
 
@@ -85,7 +85,7 @@
 
 **확인한 것.** 단위 테스트(요청·중복 정리·취소·시간 초과·실행기 재시작), 실제 spark-submit 경로 테스트(`tests/spark/test_stage_runner_spark.py`: 만든 폴더 권한이 777 이어서 Airflow 사용자가 지울 수 있음), 공식 Spark 4.1.3 이미지에서 spark 사용자로 실행해 스테이징 성공 후 uid 50000 으로 읽고 지우기. **Mac 에서 Airflow 와 함께 돌린 실측은 아직 없다.**
 
-## 변경 (2026-11-22) — 실행기 박동·취소와 Gold 스테이징 읽기 범위 (D-274)
+## 변경 (2026-11-22): 실행기 박동·취소와 Gold 스테이징 읽기 범위 (D-274)
 
 **무엇이 바뀌었나.**
 - 실행기는 Spark 를 새 프로세스 그룹으로 띄우고, 기다리는 동안 5초마다 박동한다. 실행 중에도 `.cancel` 이 생기거나 시간 한도(기본 1800초)를 넘으면 그룹째 끈다(SIGTERM, 15초 뒤 SIGKILL). 1시간 넘게 줄 선 요청은 실행하지 않는다.
@@ -99,7 +99,7 @@
 - 수명을 DB 에서 SQL 로만 계산: Spark 와 SQL 에 같은 규칙이 둘 생긴다. 구간 값 + 합치기 규칙(LEAST/GREATEST, 관측 수 재계산)으로 충분하고, 하루씩 돌린 결과가 전체 이력 결과와 같음을 테스트로 고정했다.
 - `RUNNER_STALE_SEC` 를 30분으로 늘리기: 실행기가 정말 죽은 경우를 30분 늦게 안다.
 
-## 변경 (2026-11-23) — `gold_intraday`·`gold_daily` 를 증분으로 (D-278, D-279)
+## 변경 (2026-11-23): `gold_intraday`·`gold_daily` 를 증분으로 (D-278, D-279)
 
 **무엇이 바뀌었나.** 두 DAG 는 날짜 윈도우를 통째로 다시 처리하지 않고, 진행 기록(`data/gold_stage/_state/gold_facts.json`) 이후 수정 시각이 새로운 Silver·audit 파일만 스테이징·적재한다(`jobs.process_incremental`). 밀리면 3시간씩 나눠 따라잡는다. 사라짐 시각은 적재 뒤 DB 가 다시 판정한다. Airflow 쪽 대기 한도는 잠자기를 세지 않는 시계로 잰다. `backfill` 은 그대로다.
 

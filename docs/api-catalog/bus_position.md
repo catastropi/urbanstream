@@ -1,4 +1,4 @@
-# bus_position — 서울 버스위치 (노선별)
+# bus_position: 서울 버스위치 (노선별)
 
 계약: `bus_position_v1` · 파서: `src/urbanstream/contracts/bus_position.py` · 샘플: `tests/fixtures/recorded/bus_position/`
 
@@ -12,7 +12,7 @@
 | 인증 | `DATA_GO_KR_KEY` | 호출 성공 |
 | 호출 | `http://ws.bus.go.kr/api/rest/buspos/getBusPosByRtid?ServiceKey=...&busRouteId=100100118` | 2026-11-01 21:53 PASS |
 | 응답 형식 | XML (`ServiceResult`) | 관측 |
-| 호출 한도 | **상세기능별 일일 트래픽 1,000건** (사용자가 공공데이터포털 화면에서 확인, 2026-11-03; `getBusPosByRouteStList`, `getBusPosByRtidList` 각각 1,000). 포털의 상세기능 이름(`...List`)과 수집기가 부르는 주소(`ws.bus.go.kr/.../getBusPosByRtid`)가 'List' 만큼 다르다 — 같은 기능으로 보이나 포털의 호출 통계와 `collector status` 숫자를 비교해 확인 필요 | 2026-11-03 |
+| 호출 한도 | **상세기능별 일일 트래픽 1,000건** (사용자가 공공데이터포털 화면에서 확인, 2026-11-03; `getBusPosByRouteStList`, `getBusPosByRtidList` 각각 1,000). 포털의 상세기능 이름(`...List`)과 수집기가 부르는 주소(`ws.bus.go.kr/.../getBusPosByRtid`)가 'List' 만큼 다르다: 같은 기능으로 보이나 포털의 호출 통계와 `collector status` 숫자를 비교해 확인 필요 | 2026-11-03 |
 | 갱신 주기 | **차량 보고 주기 약 20초로 추정** (2026-11-03 15초 간격 40회): `dataTm` 이 그대로인 쌍 19%(118/611) → 1−15/T 로 T≈18.5초, 바뀐 쌍의 증가량 중앙값 21초, 호출 시점의 데이터 나이 중앙값 19초(p95 32). 60초 간격 측정(11-02)에서는 나이 중앙값 10초. 같은 차량의 `dataTm` 이 호출 사이 **1초 거꾸로 간 쌍**이 있었다(최소 −1) → Silver 는 차량별 `dataTm` 이 단조 증가한다고 가정하면 안 됨. 수집은 90초(한도 가정 때문) → 보고의 약 1/4~1/5만 봄 | 2026-11-03 |
 | 호출 지연 / 크기 | 66 ms / 8,367 B (13대) | 리포트 |
 | 테스트 노선 | 753번 = `busRouteId 100100118` | `.env` |
@@ -77,7 +77,7 @@
 
 - [x] 갱신 주기 측정 (60초·15초, 위 표). [ ] 한도가 공식 확인되면 간격 재검토
 - [ ] 일/월 호출 한도 (data.go.kr 마이페이지 '활용신청 현황'에서 확인)
-- [ ] '의미 미확인' 필드의 정의 — 서비스 활용가이드 문서 확인
+- [ ] '의미 미확인' 필드의 정의: 서비스 활용가이드 문서 확인
 - [ ] 0대 응답과 `headerCd` ≠ 0 응답의 모양
 - [ ] 대상 노선 범위 (1차는 753번 하나, 노선 목록은 `config/sources.yaml` 에서 늘린다)
 

@@ -52,12 +52,16 @@ case "$cmd" in
   up-streaming)
     need_docker
     mkdir -p data/bronze data/checkpoints
+    # Linux 호스트에서는 컨테이너의 spark 사용자가 이 폴더에 쓸 수 있어야 한다 (Docker Desktop 에서는 차이가 없다)
+    chmod a+rwx data/bronze data/checkpoints 2>/dev/null || true
     COMPOSE_PROFILES="core,streaming" docker compose up -d --build --wait
     COMPOSE_PROFILES="core,streaming" docker compose ps
     ;;
   up-silver)
     need_docker
     mkdir -p data/bronze data/silver data/checkpoints
+    # Linux 호스트에서는 컨테이너의 spark 사용자가 이 폴더에 쓸 수 있어야 한다 (Docker Desktop 에서는 차이가 없다)
+    chmod a+rwx data/bronze data/silver data/checkpoints 2>/dev/null || true
     COMPOSE_PROFILES="core,streaming,silver" docker compose up -d --build --wait
     COMPOSE_PROFILES="core,streaming,silver" docker compose ps
     ;;

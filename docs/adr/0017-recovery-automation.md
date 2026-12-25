@@ -61,8 +61,8 @@ compose 도 바뀌지 않는다. gold-runner 는 코드를 마운트하므로 `d
 | R10 | 고아 재시도가 같은 작업을 겹쳐 돌림 (D-212) | 잠금 대기 로그, diagnose '작업 잠금' | 저절로 풀림 | `tests/unit/test_job_lock.py`, `tests/integration/test_job_lock_pg.py` |
 | R11 | launchd 가 주기 실행 안 함 (D-290) | `stack.sh check` 의 host_watch 줄 | `--start` | `test_host_watch.py` (스스로 반복·PID 파일) |
 | R12 | monitor 가 멈춤 (D-126) | host_watch 박동 10분 | `docker start` | `test_host_watch.py` (깨어난 직후 유예 포함) |
-| R13 | 웹훅 5xx | 다음 성공에 "이전 전달 실패 N건" | — | `tests/integration/test_notify_pg.py` |
-| R14 | Mac 이 꺼짐·잠듦 | 감지 못 함 | — | 테스트하지 않음(한계) |
+| R13 | 웹훅 5xx | 다음 성공에 "이전 전달 실패 N건" | - | `tests/integration/test_notify_pg.py` |
+| R14 | Mac 이 꺼짐·잠듦 | 감지 못 함 | - | 테스트하지 않음(한계) |
 
 테스트하지 않은 것: Docker Desktop 자체, Mac 절전, VM 시계의 실제 지연. 판단 로직만 가짜 `docker` 로 테스트하고 실제 동작은
 훈련과 자연 발생 기록으로 남긴다. 실제 Kafka 테스트는 테스트 전용 KRaft 브로커(운영과 같은 3.9.2)를 테스트가 직접 띄우고 죽인다.

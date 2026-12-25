@@ -1,8 +1,8 @@
-# ADR-0010 — 데이터 품질(DQ)·모니터링·알림·이상 탐지
+# ADR-0010: 데이터 품질(DQ)·모니터링·알림·이상 탐지
 
 날짜: 2026-11-05. 상태: 구현됨(개발 환경 검증 · Mac 확인 대기, `docs/limitations.md` H장).
 승인 2026-11-05. 구현 범위: 필요한 것은 모두 하되 이전·이후 단계와 호환을 지킨다.
-모든 숫자는 **[가정] 시작값**이다 — 7일 뒤 데이터로 보정한다(D-121).
+모든 숫자는 **[가정] 시작값**이다: 7일 뒤 데이터로 보정한다(D-121).
 
 ## 맥락
 Airflow 까지 파이프라인은 돌지만 "깨져도 아무도 모른다"가 남아 있었다. `urbanstream.notify.send` 는 로그만 남기는 자리표시였고, 수집 공백(D-09)은 표시가 없었으며, Mac 이 잠들면 Airflow 가 실패하고 알림이 오탐이 된다(D-104). API 와 대시보드가 읽을 "파이프라인 건강" 자료도 없었다.
@@ -11,7 +11,7 @@ Airflow 까지 파이프라인은 돌지만 "깨져도 아무도 모른다"가 �
 
 | ID | 결정 | 이유 | 한계 / 되돌리기 |
 |---|---|---|---|
-| D8-1 | 세 덩어리로 나눠 구현·전달: 8a 알림+실시간 감시, 8b DQ, 8c 이상 탐지 | 각각 독립 마이그레이션(009/010/011)·DAG·테스트. 중간에 멈춰도 앞 덩어리가 쓸모 있다 | — |
+| D8-1 | 세 덩어리로 나눠 구현·전달: 8a 알림+실시간 감시, 8b DQ, 8c 이상 탐지 | 각각 독립 마이그레이션(009/010/011)·DAG·테스트. 중간에 멈춰도 앞 덩어리가 쓸모 있다 | - |
 | D8-2 | 감시는 별도 컨테이너 `monitor`(profile `monitor`, Airflow 이미지 재사용, 256m) | 새 이미지 빌드 없음. DAG 로 하면 Airflow 가 죽을 때 같이 죽어 알릴 수 없다 | 감시자 자신의 죽음은 못 알림(D-126). `docker compose stop monitor` 로 끈다 |
 | D8-3 | 알림 = 웹훅(Discord 기본, Slack 은 `ALERT_WEBHOOK_KIND`) + 모든 알림을 `ops.alert_event` 에 기록 | 계정 없이 URL 하나로 되고, 기록이 남아 대시보드·감사에 쓸 수 있다. `notify.send(level, title, body, *, dedup_key)` 시그니처·로그 형식은 그대로 | best-effort(D-123). `ALERTS_ENABLED=false` 로 전송만 끈다 |
 | D8-4 | 알림 위생: error·critical 만 푸시, warning·info 는 07:30 아침 요약. 같은 `dedup_key` 는 쿨다운(critical 30분·error 2시간·warning 6시간) 동안 횟수만 센다. 시간당 푸시 10건 상한. 열린 warning 이 24시간 넘으면 error 로 승격. 정상 복귀 시 해소 알림 1건(푸시했던 것만) | 알림 피로를 막는다. 상한 때문에 못 보낸 것은 아침 요약과 다음 푸시에 "N건 억제"로 나온다 | 숫자는 `config/alerts.yaml` |
@@ -20,10 +20,10 @@ Airflow 까지 파이프라인은 돌지만 "깨져도 아무도 모른다"가 �
 | D8-7 | 건강 상태는 Postgres 표에 둔다(`ops.source_status`, `layer_status`, `source_health`, `data_gap`, `call_event`). Prometheus·Grafana 는 만들지 않는다 | Docker VM 메모리 여유가 작다(약 4.9/10.9 GiB). Grafana 는 나중에 이 표를 바로 읽으면 된다 | 재검토(D-129) |
 | D8-8 | 소스 신선도 = 마지막 **성공** 이후 시간 ÷ 기대 간격(interval ÷ 대상 수, 기상청은 4500초 고정). 2.5배 degraded, 5배 down. 활성 창 밖 idle, 자료 없음 unknown, 영구 실패(인증 등) 즉시 down, 실패율·예산 80% degraded. 레이어(Bronze/Silver) 정체는 최신 parquet mtime 으로 보되 **원천 소스가 ok 일 때만** 알린다 | 소스가 죽으면 레이어도 멈추므로 알림 폭주를 막는다. 빈 것을 정상으로 치지 않는다 | D-122(정확한 lag 아님) |
 | D8-9 | DQ 엔진: 규칙은 `config/dq_rules.yaml`(린터가 검사), 결과는 `ops.dq_result`(규칙×대상×날짜, 재실행은 교체). 7일 **관찰(shadow)** 동안은 기록만. `block_mart` 는 "시각이 미래인 행" 규칙에만 허용 | 숫자를 모르는 상태에서 알림·차단을 켜면 오탐으로 신뢰를 잃는다. 마트를 멈추는 권한은 가장 확실한 결함에만 | D-131(게이트는 전날 DQ 를 본다). 규칙 파일에서 `mode: enforce`/`shadow_until` 로 조정 |
-| D8-10 | 신뢰도 신호에 `expected_state`를 둔다: 기준선이 28일 전이면 provisional 이 정상(pass), 지난 뒤에도 provisional 이면 warn. 돌발 → 링크 연결률 ~1% 는 정상이라 값만 기록(info) | "아직 데이터가 부족한 것"과 "고장난 것"을 구분한다(D-112) | — |
+| D8-10 | 신뢰도 신호에 `expected_state`를 둔다: 기준선이 28일 전이면 provisional 이 정상(pass), 지난 뒤에도 provisional 이면 warn. 돌발 → 링크 연결률 ~1% 는 정상이라 값만 기록(info) | "아직 데이터가 부족한 것"과 "고장난 것"을 구분한다(D-112) | - |
 | D8-11 | 이상 탐지: 링크×요일×KST 시각 기준선의 로버스트 z = (속도−p50)/max(IQR/1.349, 2km/h), \|z\|≥3.5. 기준선이 잠정(28일 미만)이거나 표본<20 이면 `candidate`(기록만). IQR=0 이면 `degenerate_baseline`(기록만). 기준선 칸이 없으면 행을 만들지 않고 건수만 센다. 새로 발견된 `anomaly` 만 알림(warning → 아침 요약) | 평균·표준편차는 이상값에 끌려간다. 기준선이 못 미더운 동안의 알림은 소음 | 지연 최대 1시간 20분(D-124), 4주 전엔 알림 없음(D-125) |
 | D8-12 | 완료 기준 재해석: "수집·처리 공백이 알림으로 드러난다". 하류(Bronze/Silver/Gold) 공백은 다음 실행이 스스로 메우고, **수집기 쪽 공백은 복구 불가**지만 `ops.data_gap` 에 남고 DQ 가 설명한다 | 실시간 API 는 과거 값을 다시 주지 않는다(D-09) | `backfill_from_raw` 는 이때 설계만 있었다(뒤에 ADR-0015 로 구현) |
-| D8-13 | 보관: call_event 30일, source_health 90일, alert_event·data_gap·dq_result·anomaly_event 180일(주간 `warehouse_maintenance`). 열린 알림 상태는 지우지 않는다. 새 표·뷰는 같은 마이그레이션에서 GRANT(DEFAULT PRIVILEGES 안 씀). `api_reader`·`bi_reader` 는 ops **뷰만**(원본 표 금지), 마트 이상 표는 마트 규칙대로 SELECT | 최소 권한 유지 | — |
+| D8-13 | 보관: call_event 30일, source_health 90일, alert_event·data_gap·dq_result·anomaly_event 180일(주간 `warehouse_maintenance`). 열린 알림 상태는 지우지 않는다. 새 표·뷰는 같은 마이그레이션에서 GRANT(DEFAULT PRIVILEGES 안 씀). `api_reader`·`bi_reader` 는 ops **뷰만**(원본 표 금지), 마트 이상 표는 마트 규칙대로 SELECT | 최소 권한 유지 | - |
 
 ## 구성
 - 코드: `src/urbanstream/notify/`(정책·전송·저장·핵심), `src/urbanstream/monitor/`(설정·감사 파싱·Kafka 읽기·상태·공백·분류·레이어·루프), `src/urbanstream/dq/`(규칙·검사·엔진), `batch/dq_jobs.py`, `batch/anomaly.py`, `collector/runner.py`(`SleepWatcher`).

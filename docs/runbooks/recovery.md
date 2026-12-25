@@ -1,4 +1,4 @@
-# 복구 런북 — 증상을 보고 칠 명령
+# 복구 런북: 증상을 보고 칠 명령
 
 Mac 의 프로젝트 폴더(`~/PycharmProjects/urbanstream`)에서 conda `urbanstream` 환경으로 친다. 명령은 한 줄씩 복사해 붙인다.
 결정 근거는 `docs/adr/0017-recovery-automation.md`, 설정 값은 `config/recovery.yaml`. 훈련 기록은 `docs/recovery-drills.md`.
@@ -15,7 +15,7 @@ python scripts/recover.py diagnose
 |---|---|---|---|
 | `docker ps` 가 멈춘 채 답이 없다, Docker Desktop 이 "stopping/starting" 에서 안 넘어간다, host_watch 가 "Docker 가 응답하지 않습니다" 를 보냈다 | `pkill -x Docker; pkill -f com.docker.backend` | `open -a Docker` → 고래 아이콘이 멈추면 `python scripts/recover.py resume` | R6 |
 | Mac 을 켰다 / Docker Desktop 을 다시 켰다 (컨테이너가 남아 있다) | `python scripts/recover.py resume` | 끝에 `stack.sh check` 결과가 나온다. 실패한 줄의 안내를 따른다 | R6 |
-| 컨테이너가 지워졌다(`docker ps -a` 에 없다) | `mac-on-off.md` 2-B (`scripts/stack.sh up-*`) | — | — |
+| 컨테이너가 지워졌다(`docker ps -a` 에 없다) | `mac-on-off.md` 2-B (`scripts/stack.sh up-*`) | - | - |
 | `spark-bronze` 가 unhealthy, 로그에 `OffsetOutOfRange` | `python scripts/recover.py bronze` (미리보기) | 3절 | R1 |
 | `docker stop` 이 "is zombie and can not be killed" | `mac-on-off.md` 1-A | 그 뒤 `diagnose` 의 'init' 줄 | R7 |
 | 버스 마트 DAG 가 "DQ block_mart 규칙이 실패" 로 바로 실패 | `python scripts/recover.py clock` | 4절 | R8 |
@@ -27,7 +27,7 @@ python scripts/recover.py diagnose
 `recover.py` 는 비밀 값(.env, 웹훅 주소)을 출력하지 않고, `data/` 에서 아무것도 지우지 않으며, `stack.sh reset`·`down` 을 부르지 않는다.
 바꾸는 명령(`resume`, `bronze --apply`)은 측정이나 훈련이 도는 동안(`data/measure/.lock` 이 있으면) 시작하지 않는다.
 
-## 2. resume — 멈춘 스택을 순서대로 켜기
+## 2. resume: 멈춘 스택을 순서대로 켜기
 
 ```zsh
 python scripts/recover.py resume

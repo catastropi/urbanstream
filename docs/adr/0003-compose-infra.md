@@ -1,4 +1,4 @@
-# ADR-0003 — Docker Compose 인프라: 범위, 이미지, 포트, 메모리
+# ADR-0003: Docker Compose 인프라: 범위, 이미지, 포트, 메모리
 
 - 상태: 확정 (2026-11-02). Mac 에서 기동·점검·메모리 측정을 마쳐 닫았다
 - 관련: `docker-compose.yml`, `scripts/stack.sh`, `docs/runbooks/local-stack.md`
@@ -7,11 +7,11 @@
 
 처음 설계 문서는 core / streaming / dev / monitoring / optional 이라는 profile 구성을 정했고 "Mac + Docker Desktop 의 동시 기동 메모리를 먼저 측정해서 profile 조합을 정한다" 를 결정 사항으로 남겼다. 그 문서는 저장소에 없으므로 이 ADR 이 설계 기록이다.
 
-## 결정 1 — 지금 있는 것만 넣는다
+## 결정 1: 지금 있는 것만 넣는다
 
 처음 compose 에는 `postgres`(PostGIS), `kafka`(KRaft), `kafka-ui`(dev) 3개만 둔다. collector, Spark, Airflow, API 는 이 결정 때 이미지(Dockerfile)가 아직 없었다. 없는 서비스를 미리 적으면 `up` 이 실패하거나, 검증하지 못한 설정이 쌓인다. 각 서비스는 만드는 단계에서 같은 파일에 추가한다.
 
-## 결정 2 — 이미지 (모두 Apple Silicon/Intel 둘 다 지원)
+## 결정 2: 이미지 (모두 Apple Silicon/Intel 둘 다 지원)
 
 | 서비스 | 이미지 | 이유 |
 |---|---|---|
@@ -21,7 +21,7 @@
 
 핵심 이미지는 태그를 고정한다. `latest` 는 어느 날 갑자기 바뀌어 "어제는 됐는데" 를 만든다 (원칙 '재처리 가능', 재현성).
 
-## 결정 3 — Kafka 는 KRaft 단일 노드, 리스너 2개
+## 결정 3: Kafka 는 KRaft 단일 노드, 리스너 2개
 
 - ZooKeeper 가 없다: 컨테이너 1개, 메모리 절약. Kafka 4 에서는 ZooKeeper 가 제거됐다.
 - 리스너 `INTERNAL://kafka:19092`(컨테이너끼리)와 `EXTERNAL://localhost:9092`(내 Mac). 이유: 광고(advertised) 주소는 하나만 안내되므로, 같은 주소로 컨테이너와 호스트를 모두 만족시킬 수 없다. 호스트에서 돌리는 개발 코드(Collector 실행, 테스트)는 `localhost:9092`, 컨테이너 안(Spark, Airflow, UI)은 `kafka:19092` 를 쓴다.
@@ -29,7 +29,7 @@
 - 단일 브로커이므로 내부 토픽 복제 수를 1로 둔다 (안 하면 기동 후 컨슈머 그룹이 동작하지 않는다).
 - 힙 `-Xms256m -Xmx512m`: 개발용. 처리량 테스트 때 올린다.
 
-## 결정 4 — 포트
+## 결정 4: 포트
 
 | 서비스 | 호스트 포트 | 이유 |
 |---|---|---|
@@ -39,21 +39,21 @@
 
 모든 포트는 `127.0.0.1` 에만 연다(테스트로 강제). 와이파이의 다른 기기에서 DB/Kafka 에 접근할 수 없다. 인증이 없는 PLAINTEXT Kafka 를 외부에 열지 않기 위함이다.
 
-## 결정 5 — 비밀과 설정은 `.env`, 필수 값은 없으면 실패
+## 결정 5: 비밀과 설정은 `.env`, 필수 값은 없으면 실패
 
 - `POSTGRES_PASSWORD`, `KAFKA_CLUSTER_ID` 는 compose 에서 `${VAR:?메시지}` 로 필수 처리한다. 값이 없으면 "먼저 init-env 를 실행하세요" 라는 메시지와 함께 기동을 거부한다. 기본 비밀번호(`postgres` 같은)로 조용히 뜨는 것보다 낫다.
 - `scripts/stack.sh init-env` 가 `.env` 에 없는 항목만 추가하고 비밀 값은 무작위로 만든다. 이미 있는 값은 건드리지 않고, 값은 출력하지 않는다.
 - `.env.example` 에는 비밀번호를 적지 않는다(빈 값).
 - API 키(`SEOUL_API_KEY` 등)는 컨테이너에 전달하지 않는다. compose 가 참조하는 변수만 컨테이너에 들어간다.
 
-## 결정 6 — 데이터는 이름 있는 볼륨, 서버 시간대는 기본(UTC) 유지
+## 결정 6: 데이터는 이름 있는 볼륨, 서버 시간대는 기본(UTC) 유지
 
 - `postgres-data`, `kafka-data` 이름 있는 볼륨: `down` 으로 지워지지 않는다. 지우려면 `stack.sh reset`(확인 질문)이 필요하다.
 - **정정 1 (2026-11-03): Kafka 데이터가 볼륨에 저장되지 않고 있었다.** `docker system df -v` 에서 `urbanstream_kafka-data` 가 0B 인데 kafka 컨테이너 쓰기 공간이 1.35GB 였고, `find` 로 확인하니 토픽 디렉터리가 `/tmp/kafka-logs/urban.traffic.speed.v1-0` (이미지 기본 로그 위치)에 있었다. 볼륨은 `/var/lib/kafka/data` 에 연결했지만 `KAFKA_LOG_DIRS` 를 지정하지 않았기 때문이다. 그래서 위 문장은 볼륨에 대해서만 참이었고, **`down` 으로 컨테이너가 지워지면 토픽·메시지·오프셋이 사라지는 상태**였다. 수정: `KAFKA_LOG_DIRS: /var/lib/kafka/data`, 그리고 "로그 경로가 볼륨 마운트 안에 있어야 한다"는 테스트(`test_compose_policy.py`). 적용하면 컨테이너를 다시 만들어야 하고, 그때 이전 컨테이너 안의 Kafka 데이터는 사라진다 (원본 응답은 `data/raw` 에 있어 재발행할 수 있다). 되돌리기: 환경변수 한 줄을 지운다 (되돌리면 다시 볼륨 밖에 저장된다).
 - Postgres 시간대는 기본값(UTC)을 그대로 둔다. 모든 시각은 `timestamptz` 로 저장하고(계약의 시각은 KST 오프셋이 붙은 값), 화면(Tableau/대시보드)에서 KST 로 보여준다. 서버 시간대를 KST 로 바꾸면 `timestamp`(오프셋 없는 값)를 쓸 때 조용히 틀리는 위험이 생긴다.
 - `docker compose` 의 프로젝트 이름은 `urbanstream` 으로 고정했다(폴더 이름이 바뀌어도 컨테이너·볼륨 이름이 같다).
 
-## 결정 7 — 메모리: 측정값으로 확정 (2026-11-02, Mac)
+## 결정 7: 메모리: 측정값으로 확정 (2026-11-02, Mac)
 
 환경: Apple Silicon(aarch64), Docker Desktop VM 메모리 7,851 MiB, CPU 4개, Docker Compose v2.10.2.
 유휴 상태(데이터 없음, core 만 기동) 실측:

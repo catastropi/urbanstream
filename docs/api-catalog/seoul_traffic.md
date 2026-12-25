@@ -1,4 +1,4 @@
-# seoul_traffic — 서울 실시간 도로 소통 정보
+# seoul_traffic: 서울 실시간 도로 소통 정보
 
 계약: `traffic_speed_v1` · 파서: `src/urbanstream/contracts/traffic.py` · 샘플: `tests/fixtures/recorded/seoul_traffic/`
 
@@ -9,11 +9,11 @@
 | 공식명 / 서비스명 | 서울시 실시간 도로 소통 정보 / `TrafficInfo` | 호출 성공 |
 | 제공기관 | 서울특별시 (서울 열린데이터광장) | 호출 URL |
 | 쓰이는 문제 | A 혼잡 탐지, B 돌발 영향 분석, D 기상-교통 결합 | 처음 설계 |
-| 인증 | `SEOUL_API_KEY` (열린데이터광장 키, 30자) — data.go.kr 키와 별개 | 호출 성공 |
+| 인증 | `SEOUL_API_KEY` (열린데이터광장 키, 30자): data.go.kr 키와 별개 | 호출 성공 |
 | 호출 | `http://openapi.seoul.go.kr:8088/{KEY}/xml/TrafficInfo/1/5/{link_id}` | 2026-11-01 18:07 PASS |
 | 응답 형식 | **XML만 지원**. `json` 으로 부르면 `ERROR-301` | 2026-10-28 15:17 관측 |
 | 호출 한도 | **미확인.** 이용약관 제6조에 숫자가 없다(서울시가 횟수를 지정할 수 있고 과다 호출은 인증키를 제한할 수 있다고만 함). 수집기는 보수적으로 일 1,000건을 상한으로 둠 | 2026-11-03 |
-| 갱신 주기 | **약 150초(2.5분)로 추정** — 2026-11-02 13:04~13:23 `cadence` 1회: 변경 8회, 간격 120/179/121/179/120/180/120초(평균 146초). 60초 해상도라 120·180 교대로 보임. 퇴근 시간대 재측정 전까지 잠정 | 2026-11-02 |
+| 갱신 주기 | **약 150초(2.5분)로 추정**: 2026-11-02 13:04~13:23 `cadence` 1회: 변경 8회, 간격 120/179/121/179/120/180/120초(평균 146초). 60초 해상도라 120·180 교대로 보임. 퇴근 시간대 재측정 전까지 잠정 | 2026-11-02 |
 | 호출 지연 | 120 ms (1회 관측) | 리포트 |
 
 ## 응답 구조 (관측)
@@ -40,7 +40,7 @@
 | 인자 오류(TYPE) | `<response><RESULT>` 안에 `ERROR-301` | `param` |
 | 정상 | `INFO-000` | `ok` |
 | 데이터 없음 | `INFO-200` 으로 **알려져 있으나 미관측** | `empty` (관측 시 확정) |
-| 그 밖의 코드 | — | `unknown` (code/message 보존) |
+| 그 밖의 코드 | - | `unknown` (code/message 보존) |
 
 HTTP 오류와 깨진 XML 도 예외 없이 `ApiStatus`(`server_error`, `malformed` 등)로 표현한다.
 
@@ -53,7 +53,7 @@ HTTP 오류와 깨진 XML 도 예외 없이 `ApiStatus`(`server_error`, `malform
 | payload 필드 | 원본 필드 | 타입 | 설명 |
 |---|---|---|---|
 | `link_id` | `link_id` | string | 도로 링크 ID (필수. 없으면 행 reject) |
-| `speed_kmh` | `prcs_spd` | double? | 구간 속도(km/h). **0 을 결측으로 바꾸지 않는다** — 0 이 정체인지 결측인지 미확인 |
+| `speed_kmh` | `prcs_spd` | double? | 구간 속도(km/h). **0 을 결측으로 바꾸지 않는다**: 0 이 정체인지 결측인지 미확인 |
 | `travel_time_sec` | `prcs_trv_time` | long? | 구간 통과 소요시간(초) |
 
 ## 측정 예정 / 미확인
