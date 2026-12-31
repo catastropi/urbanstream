@@ -1,12 +1,12 @@
 # UrbanStream
 
-서울시 도로 소통·돌발·버스 위치·버스 도착 Open API 와 기상청 초단기실황 API 를 수집해 Kafka 와 Spark Structured Streaming 으로 Bronze → Silver 를 만들고, Gold(PostgreSQL/PostGIS)에 적재해 FastAPI 와 Streamlit 대시보드로 보여 주는 개인 데이터 엔지니어링 프로젝트다. 첫 프로젝트(Olist 이커머스 배치 파이프라인)가 정적 데이터와 배치에 머물렀던 것을 보완하려고 시작했다.
+서울시 도로 소통, 돌발, 버스 위치, 버스 도착 Open API와 기상청 초단기실황 API를 수집하는 개인 데이터 엔지니어링 프로젝트다. Kafka와 Spark Structured Streaming으로 Bronze와 Silver를 만들고, PostgreSQL/PostGIS(Gold)에 적재해 FastAPI와 Streamlit 대시보드로 보여 준다. 첫 프로젝트였던 Olist 배치 파이프라인은 정적 데이터만 다뤄서, 계속 들어오는 데이터를 다뤄 보려고 시작했다.
 
 ## 범위
 
-수집 대상은 도로 링크 4개, 버스 노선 1개(753번), 기상 격자 1개다. 서울 교통 전체를 분석하는 시스템이 아니다. 한 줄기 데이터가 수집부터 서빙까지 흐르는 동안 생기는 실패(API 오류, 중복, 지연, 프로세스 중단, Mac 절전)를 어떻게 다뤘는지가 이 프로젝트의 내용이다.
+수집 대상은 도로 링크 4개, 버스 노선 1개(753번), 기상 격자 1개다. 서울 교통 전체를 분석하는 시스템은 아니다. 적은 양이라도 수집부터 서빙까지 흘려 보내면서 API 오류, 중복, 지연, 프로세스 중단, Mac 절전 같은 실패를 어떻게 처리했는지가 이 프로젝트의 핵심이다.
 
-하지 않는 것: 24시간 무중단 운영, 여러 브로커의 Kafka, 실시간(초 단위) 서빙, 외부 공개.
+24시간 무중단 운영, 여러 브로커의 Kafka, 초 단위 실시간 서빙, 외부 공개는 하지 않는다.
 
 ## 아키텍처
 
@@ -30,15 +30,15 @@
 
 결정마다 이유와 버린 대안, 되돌리는 법을 [docs/adr/](docs/adr/)에 적었다.
 
-**원본을 남기고 정제는 다시 할 수 있게 했다.** Bronze 는 Kafka 메시지를 그대로 보존하고 정제 규칙은 Silver 에 둔다. 결측이나 0값은 고쳐 넣지 않고 `dq_flags` 로 표시만 한다. 규칙을 바꾸면 Bronze 에서 Silver 를 다시 만들고 Gold 의 해당 날짜 범위를 한 트랜잭션으로 교체한다. Delta Lake 는 이번 범위에서 보류했다.
+**원본 보존.** Bronze 는 Kafka 메시지를 그대로 보존하고 정제 규칙은 Silver 에 둔다. 결측이나 0값은 고쳐 넣지 않고 `dq_flags` 로 표시만 한다. 규칙을 바꾸면 Bronze 에서 Silver 를 다시 만들고 Gold 의 해당 날짜 범위를 한 트랜잭션으로 교체한다. Delta Lake 는 이번 범위에서 보류했다.
 
-**Spark 에는 DB 비밀을 넘기지 않는다.** Spark 는 스테이징 Parquet 까지만 만들고 DB 적재는 별도 로더가 한다. Spark 작업은 Airflow 안에서 돌리지 않고 `gold-runner` 컨테이너가 요청 파일을 하나씩 받아 실행한다. 같은 작업이 두 번 요청돼도 Spark 는 한 번에 하나만 뜬다.
+**Spark 와 DB 비밀 분리.** Spark 는 스테이징 Parquet 까지만 만들고 DB 적재는 별도 로더가 한다. Spark 작업은 Airflow 안에서 돌리지 않고 `gold-runner` 컨테이너가 요청 파일을 하나씩 받아 실행한다. 같은 작업이 두 번 요청돼도 Spark 는 한 번에 하나만 뜬다.
 
-**대시보드는 API 로만 데이터를 읽는다.** Streamlit 은 DB 에 연결하지 않고, API 는 읽기 전용 DB 역할을 쓴다. 이 규칙은 테스트가 import 를 검사해 막는다.
+**대시보드 접근 경로.** Streamlit 은 DB 에 연결하지 않고, API 는 읽기 전용 DB 역할을 쓴다. 이 규칙은 테스트가 import 를 검사해 막는다.
 
-**감시는 감시 대상 밖에 둔다.** Airflow 가 멈추면 Airflow 안의 감시도 멈추므로 monitor 를 별도 컨테이너로 두었다. Docker Desktop 이 멈추면 monitor 도 멈추므로 Docker 밖에서 `host_watch` 가 한 번 더 본다.
+**감시 위치.** Airflow 가 멈추면 Airflow 안의 감시도 멈추므로 monitor 를 별도 컨테이너로 두었다. Docker Desktop 이 멈추면 monitor 도 멈추므로 Docker 밖에서 `host_watch` 가 한 번 더 본다.
 
-**모르는 것은 모른다고 표시한다.** 표본이 부족하면 혼잡 단계를 '원활' 이 아니라 '판정 불가' 로 두고, API 응답에는 값의 시각(`as_of`, `age_sec`, `stale`)을 붙인다.
+**판정하기 어려운 값.** 표본이 부족하면 혼잡 단계를 '원활' 이 아니라 '판정 불가' 로 두고, API 응답에는 값의 시각(`as_of`, `age_sec`, `stale`)을 붙인다.
 
 ## 중복, 지연, 재처리
 
